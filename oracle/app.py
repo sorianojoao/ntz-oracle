@@ -723,9 +723,17 @@ class App:
             teclas.copiar_item(teclas.ler(self.teclado[nome])[1])
             self.esperar_copia()
         elif nome in ("refugio", "filtro", "restam") and jogo_na_frente():
+            if nome == "restam" and time.monotonic() - self.pediu_restam < 0.4:
+                return                           # o chat do aperto anterior ainda está abrindo
             if nome == "restam" and self.log:
-                self.log.esperando, self.pediu_restam, self.restam, self.contou = True, time.monotonic(), self.t["h_perguntando"], 0.0
-                self.mostrar_lugar()
+                self.contou_antes = bool(self.contou)       # já tem um número na tela: ele fica até chegar o novo
+                self.log.esperando, self.pediu_restam = True, time.monotonic()
+                if not self.contou_antes:
+                    self.restam = self.t["h_perguntando"]
+                self.r.after_cancel(self.prox_registro)
+                self.prox_registro = self.r.after(100, self.seguir_registro)       # lê a resposta assim que ela chegar
+                if not self.contou_antes:
+                    self.mostrar_lugar()
             self.copiar({"refugio": "/hideout", "restam": "/remaining"}.get(nome, RECARREGAR))
             self.seq = self.seq_clip()           # este texto é nosso: não é item copiado
             self.r.update_idletasks()
@@ -1260,7 +1268,8 @@ class App:
                 self.mostrar_agora()
         self.mostrar_lugar()
         if self.vivo:
-            self.r.after(1000 if self.log else 15_000, self.seguir_registro)     # jogo ainda não instalado ou nunca aberto
+            espera = 100 if self.log and self.log.esperando else 1000 if self.log else 15_000
+            self.prox_registro = self.r.after(espera, self.seguir_registro)     # jogo ainda não instalado ou nunca aberto
 
     def mostrar_lugar(self):
         """Na etiqueta da borda: nome e nível do mapa, tempo dentro dele e quantos monstros o jogo disse que faltam."""
@@ -1268,7 +1277,7 @@ class App:
         luta = bool(g and g.area and not registro.SEM_LUTA.search(g.area))
         self.crono.entrar((g.area, g.semente) if luta else None, agora)
         if g and g.esperando and agora - self.pediu_restam > 5:
-            g.esperando, self.restam = False, t["h_nada"]
+            g.esperando, self.restam, self.contou = False, t["h_nada"], 0.0
         if not luta:
             self.pilula.escrever("")
             return
