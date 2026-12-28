@@ -57,7 +57,7 @@ T = {
   "d_usar": "Equipou? Ctrl+C de novo salva como sua.", "desfazer": "Desfazer", "ja_uso": "Esta já é a peça que você usa em {slot}.",
   "sem_antiga": "Não havia peça salva neste lugar: confira os números em Personagem.",
   "k_titulo": "ATALHOS NO JOGO", "k_item": "analisar o item sob o mouse", "k_item_fixo": "analisar e deixar a janela fixa", "k_painel": "abrir e fechar este painel",
-  "k_refugio": "ir para o refúgio", "k_filtro": "recarregar o filtro de itens", "k_personagem": "ler seu personagem (tela C aberta)", "k_espaco": "Espaço",
+  "k_refugio": "ir para o refúgio", "k_restam": "quantos monstros faltam no mapa", "h_nivel": "Nível {n}", "h_perguntando": "Contando...", "h_nada": "O jogo não respondeu", "h_dica": "{k}: quantos faltam", "k_filtro": "recarregar o filtro de itens", "k_personagem": "ler seu personagem (tela C aberta)", "k_espaco": "Espaço",
   "k_ocupado": "em uso por outro programa", "k_segura": "Segure Ctrl para manter aberta. {k} deixa fixa.", "k_solta": "Janela fixa: feche no X ou com {k}.",
   "a_mais": "Mais", "a_pass": "PRÓXIMA PASSIVA", "a_rumo": "Depois siga até ★ {n} (em {q} pontos)", "a_todas": "ver todas", "a_bonus": "BÔNUS PARA SEMPRE",
   "a_faltam": "faltam {n}", "a_gema": "Use gema nível {g} nas principais", "a_prox": "A de nível {g} libera no seu nível {n}.",
@@ -150,7 +150,7 @@ T = {
   "d_usar": "Equipped it? Ctrl+C again saves it as yours.", "desfazer": "Undo", "ja_uso": "This is already what you wear in {slot}.",
   "sem_antiga": "No piece was saved in this slot: check the numbers in Character.",
   "k_titulo": "IN-GAME SHORTCUTS", "k_item": "check the item under the mouse", "k_item_fixo": "check it and pin the window", "k_painel": "open and close this panel",
-  "k_refugio": "go to your hideout", "k_filtro": "reload the item filter", "k_personagem": "read your character (C screen open)", "k_espaco": "Space",
+  "k_refugio": "go to your hideout", "k_restam": "how many monsters are left in the map", "h_nivel": "Level {n}", "h_perguntando": "Counting...", "h_nada": "The game did not answer", "h_dica": "{k}: how many are left", "k_filtro": "reload the item filter", "k_personagem": "read your character (C screen open)", "k_espaco": "Space",
   "k_ocupado": "used by another program", "k_segura": "Hold Ctrl to keep it open. {k} pins it.", "k_solta": "Pinned: close with X or {k}.",
   "a_mais": "More", "a_pass": "NEXT PASSIVE", "a_rumo": "Then head for ★ {n} (in {q} points)", "a_todas": "see all", "a_bonus": "PERMANENT BONUS",
   "a_faltam": "{n} left", "a_gema": "Use level {g} gems on your main skills", "a_prox": "Level {g} unlocks at your level {n}.",
@@ -281,6 +281,7 @@ class App:
         raiz.bind("<Destroy>", lambda e: e.widget is raiz and self.motor.fechar(), add="+")
         raiz.bind("<Destroy>", lambda e: e.widget is raiz and self.mercado.fechar(), add="+")
         self.log, self.avisados, self.nivel_area = None, set(), 0
+        self.crono, self.restam, self.pediu_restam = registro.Cronometro(), "", 0.0
         self.pilula = Botaozinho(raiz, BG, OURO, self.alternar)
         self.fixar, self.seq_pedido = False, None
         self.aberto, self.jogo_visto, self.vivo = False, False, True
@@ -721,8 +722,11 @@ class App:
             self.seq_pedido = self.seq_clip()
             teclas.copiar_item(teclas.ler(self.teclado[nome])[1])
             self.esperar_copia()
-        elif nome in ("refugio", "filtro") and jogo_na_frente():
-            self.copiar("/hideout" if nome == "refugio" else RECARREGAR)
+        elif nome in ("refugio", "filtro", "restam") and jogo_na_frente():
+            if nome == "restam" and self.log:
+                self.log.esperando, self.pediu_restam, self.restam = True, time.monotonic(), self.t["h_perguntando"]
+                self.mostrar_lugar()
+            self.copiar({"refugio": "/hideout", "restam": "/remaining"}.get(nome, RECARREGAR))
             self.seq = self.seq_clip()           # este texto é nosso: não é item copiado
             self.r.update_idletasks()
             teclas.abrir_chat()
@@ -1232,7 +1236,9 @@ class App:
                 if not primeira:
                     self.avisar_nivel(v)
             elif tipo == "nivel_area":
-                self.nivel_area = v
+                self.nivel_area, self.restam = v, ""
+            elif tipo == "restam":
+                self.restam = v
             elif tipo == "passiva":
                 if not primeira:
                     self.ler_historico()
@@ -1252,8 +1258,23 @@ class App:
             self.gravar()
             if not primeira and getattr(self, "tela", "") == "agora" and not self.item and self.cadastro is None:
                 self.mostrar_agora()
+        self.mostrar_lugar()
         if self.vivo:
             self.r.after(1000 if self.log else 15_000, self.seguir_registro)     # jogo ainda não instalado ou nunca aberto
+
+    def mostrar_lugar(self):
+        """Na etiqueta da borda: nome e nível do mapa, tempo dentro dele e quantos monstros o jogo disse que faltam."""
+        t, g, agora = self.t, self.log, time.monotonic()
+        luta = bool(g and g.area and not registro.SEM_LUTA.search(g.area))
+        self.crono.entrar((g.area, g.semente) if luta else None, agora)
+        if g and g.esperando and agora - self.pediu_restam > 5:
+            g.esperando, self.restam = False, t["h_nada"]
+        if not luta:
+            self.pilula.escrever("")
+            return
+        s = self.crono.total(agora)
+        self.pilula.escrever("\n".join(x for x in (g.lugar, f"{t['h_nivel'].format(n=self.nivel_area)}  ·  {s // 60}:{s % 60:02d}",
+                                                   self.restam or t["h_dica"].format(k=self.teclado["restam"])) if x))
 
     def linha_int(self, precisa):
         tem = self.est["perso"]["int"]

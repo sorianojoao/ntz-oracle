@@ -39,6 +39,7 @@ They only work with the game in front, in the style of Exiled Exchange 2. If bot
 | Ctrl+Alt+D | Checks it and pins the window |
 | Shift+Space | Opens and closes the panel |
 | F5 | Goes to your hideout |
+| F6 | Asks the game how many monsters are left in the map |
 | F7 | Reloads the item filter |
 | F8 | Reads your character, with the **C** screen open |
 

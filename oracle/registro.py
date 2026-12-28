@@ -5,7 +5,9 @@ from pathlib import Path
 
 from .campanha import bonus_dos_pontos
 
-AREA = re.compile(r'Generating level (\d+) area "([^"]+)"')
+AREA = re.compile(r'Generating level (\d+) area "([^"]+)"(?: with seed (\d+))?')
+CENA = re.compile(r"\[SCENE\] Set Source \[([^\]]+)\]")
+SEM_LUTA = re.compile(r"_town$|hideout", re.I)
 COMECO = 4_000_000                          # quanto do fim do arquivo olhar ao abrir
 
 
@@ -113,7 +115,26 @@ def historico(arq, nome=""):
     return {"nome": nome, "nivel": niveis.get(nome, 0), "nomes": list(niveis), "tem": list(tem), "saiu": sorted(saiu), "bonus": sorted(bonus)}
 
 
+class Cronometro:
+    """Tempo dentro de cada área. Ir à cidade pausa; voltar ao mesmo mapa continua de onde parou."""
+    def __init__(self):
+        self.soma, self.chave, self.desde = {}, None, 0.0
+
+    def entrar(self, chave, agora):
+        if chave == self.chave:
+            return
+        if self.chave:
+            self.soma[self.chave] = self.soma.get(self.chave, 0) + agora - self.desde
+        self.chave, self.desde = chave, agora
+
+    def total(self, agora):
+        return int(self.soma.get(self.chave, 0) + agora - self.desde) if self.chave else 0
+
+
 class Registro:
+    area, lugar, semente = "", "", ""            # onde o jogador está: código, nome no idioma do jogo e o número daquela cópia do mapa
+    esperando = False                            # o jogador pediu "/remaining": a próxima frase do sistema é a resposta
+
     def __init__(self, arq, nome):
         self.arq, self.pos, self.resto, self.dois = arq, None, b"", None
         self.trocar_nome(nome)
@@ -128,7 +149,18 @@ class Registro:
             if m and 1 < int(m[1]) <= 100:
                 yield "nivel", int(m[1])
                 continue
+            m = CENA.search(l)
+            if m:
+                self.lugar = "" if m[1].startswith("(") else m[1]
+                continue
             m = AREA.search(l)
+            if m:
+                self.area, self.semente, self.lugar = m[2], m[3] or "", ""
+            r = SISTEMA.search(l) if self.esperando and not m else None
+            if r:
+                self.esperando = False
+                yield "restam", r[2].strip()
+                continue
             antes, self.dois = self.dois, _dois(l)
             if m:
                 yield "nivel_area", int(m[1])

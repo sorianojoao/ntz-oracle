@@ -166,12 +166,30 @@ class Botaozinho:
         self.j.attributes("-topmost", True)
         self.j.attributes("-alpha", 0.55)
         l = tk.Label(self.j, text="NTZ", bg=fundo, fg=cor, font=("Georgia", 9, "bold"), padx=6, pady=3, cursor="hand2")
-        l.pack(padx=1, pady=1)
-        l.bind("<Button-1>", lambda e: ao_clicar())
-        l.bind("<Enter>", lambda e: self.j.attributes("-alpha", 0.95))
-        l.bind("<Leave>", lambda e: self.j.attributes("-alpha", 0.55))
+        l.pack(padx=1, pady=(1, 0), fill="x")
+        self.mapa = tk.Label(self.j, bg=fundo, fg="#e8e2d4", font=("Segoe UI", 9), padx=6, pady=3, justify="left", anchor="w", wraplength=150, cursor="hand2")
+        self.baixo = tk.Frame(self.j, bg=cor, height=1)
+        self.baixo.pack(side="bottom", fill="x")
+        self.texto = ""
+        for x in (l, self.mapa):
+            x.bind("<Button-1>", lambda e: ao_clicar())
+            x.bind("<Enter>", lambda e: self.j.attributes("-alpha", 0.95))
+            x.bind("<Leave>", lambda e: self.j.attributes("-alpha", self.alfa()))
         sem_foco(self.j)
         self.visivel = False
+
+    def alfa(self):
+        return 0.8 if self.texto else 0.55
+
+    def escrever(self, texto):
+        """Linhas do mapa atual embaixo do nome. Vazio volta à etiqueta pequena."""
+        if texto == self.texto:
+            return
+        if bool(texto) != bool(self.texto):
+            self.mapa.pack(padx=1, fill="x") if texto else self.mapa.pack_forget()
+        self.texto = texto
+        self.mapa.configure(text=texto)
+        self.j.attributes("-alpha", self.alfa())
 
     def atualizar(self, area, mostrar):
         if mostrar and area:

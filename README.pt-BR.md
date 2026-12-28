@@ -39,6 +39,7 @@ Funcionam só com o jogo na frente, no mesmo estilo do Exiled Exchange 2. Se os 
 | Ctrl+Alt+D | Analisa e deixa a janela fixa |
 | Shift+Espaço | Abre e fecha o painel |
 | F5 | Vai para o refúgio |
+| F6 | Pergunta ao jogo quantos monstros faltam no mapa |
 | F7 | Recarrega o filtro de itens |
 | F8 | Lê seu personagem, com a tela **C** aberta |
 

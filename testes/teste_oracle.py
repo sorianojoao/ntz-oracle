@@ -307,6 +307,28 @@ Nível do Item: 17''')
         a.write_text(b + 'Generating level 33 area "G3_1" with seed 1\n', encoding="utf8")
         self.assertEqual(r.ler(), [("nivel_area", 33), ("area", "G3_1")]); self.assertEqual((R.ato("G3_1"), R.ato("Sanctum_1")), (3, None))
 
+    def test_mapa_atual(self):
+        import tempfile
+        from oracle import registro as R
+        a = Path(tempfile.mkdtemp()) / "Client.txt"
+        b = "2026/12/27 11:56:08 1 a [INFO Client 1] "
+        a.write_text(b + 'Generating level 69 area "MapRuina" with seed 77\n' + b + "[SCENE] Set Source [(null)]\n" + b + "[SCENE] Set Source [Ruína]\n"
+                     + b + ": 9 monstros antigos\n", encoding="utf8")
+        r = R.Registro(a, "Testador")
+        self.assertEqual(r.ler(), [("nivel_area", 69), ("area", "MapRuina")])          # sem ter perguntado, não há resposta
+        self.assertEqual((r.lugar, r.semente), ("Ruína", "77"))
+        with a.open("a", encoding="utf8") as f:
+            r.esperando = True
+            f.write(b + ": Testador (Bruxa) chegou ao nível 30\n" + b + "#Fulano: 3 monstros\n" + b + ": 23 monstros restantes.\n" + b + ": outra\n"); f.flush()
+            self.assertEqual(r.ler(), [("nivel", 30), ("restam", "23 monstros restantes.")])
+        self.assertFalse(r.esperando)
+        self.assertTrue(R.SEM_LUTA.search("G2_town") and R.SEM_LUTA.search("HideoutFelled") and not R.SEM_LUTA.search("G2_8"))
+        c = R.Cronometro()
+        c.entrar("m", 10); self.assertEqual(c.total(70), 60)
+        c.entrar(None, 100); self.assertEqual(c.total(500), 0)       # na cidade o tempo para
+        c.entrar("m", 500); self.assertEqual(c.total(530), 120)
+        c.entrar("outro", 600); self.assertEqual(c.total(605), 5)
+
     def test_passos(self):
         from oracle import passos as P
         ps = json.loads((RAIZ / "perfis/ed_lacaios_passos.json").read_text(encoding="utf8"))["passos"]

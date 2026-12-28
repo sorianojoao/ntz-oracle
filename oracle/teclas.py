@@ -11,7 +11,7 @@ from ctypes import wintypes
 WIN = sys.platform == "win32"
 MODS = {"Alt": (1, 0x12), "Ctrl": (2, 0x11), "Shift": (4, 0x10)}
 ENTER, CTRL, ALT, C, V = 0x0D, 0x11, 0x12, 0x43, 0x56
-PADRAO = {"item": "Ctrl+D", "item_fixo": "Ctrl+Alt+D", "painel": "Shift+Space", "refugio": "F5", "filtro": "F7", "personagem": "F8"}
+PADRAO = {"item": "Ctrl+D", "item_fixo": "Ctrl+Alt+D", "painel": "Shift+Space", "refugio": "F5", "restam": "F6", "filtro": "F7", "personagem": "F8"}
 DO_JOGO = {"Ctrl+C", "Ctrl+V", "Ctrl+A", "Ctrl+F", "Ctrl+Enter", "Enter", "Space"}      # o jogo usa: nunca reservar
 
 
