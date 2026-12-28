@@ -52,5 +52,5 @@ jobs:
           $f = Get-ChildItem NTZ-Oracle-*
           # os codigos ficam no texto da versao: um arquivo a mais contaria como download
           $h = $f | ForEach-Object { "$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLower())  $($_.Name)" }
-          (Get-Content NOTAS.md -Raw -Encoding utf8) + "`n**SHA-256**`n``````n" + ($h -join "`n") + "`n``````n" | Out-File notas.txt -Encoding utf8
+          (Get-Content NOTAS.md -Raw -Encoding utf8) + "`n**SHA-256**`n``````" + "`n" + ($h -join "`n") + "`n``````" + "`n" | Out-File notas.txt -Encoding utf8
           gh release create $env:GITHUB_REF_NAME $f.Name --title "NTZ Oracle $env:GITHUB_REF_NAME" --notes-file notas.txt
