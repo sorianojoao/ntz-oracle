@@ -9,7 +9,7 @@ import tkinter as tk
 import webbrowser
 
 from . import avaliador as av
-from . import baixar, builds, campanha, filtro, guia, leitor, mapas, motor, passos, registro, tela, teclas
+from . import baixar, builds, campanha, filtro, guia, leitor, mapas, motor, passos, registro, tela, teclas, valor
 from .mercado import Mercado
 from .pastas import DADOS, RAIZ, REPO, VERSAO, idioma_do_windows
 from .sobreposicao import Aviso, Botaozinho, Sobreposicao, area_jogo, jogo_na_frente
@@ -100,6 +100,11 @@ T = {
   "l_sem": "O Windows está sem o leitor de texto. Preencha em Personagem.", "l_pecas": "Falta só o equipamento: abra o painel, Cadastrar peças, e dê Ctrl+C em cada uma.",
   "m_robo": "Se o site pedir para confirmar que você é humano, marque a caixinha. Depois ele lembra de você.",
   "r_parecidos": "Ver quanto pedem por parecidos",
+  "p_vale": "Vale perto de {v}", "p_faixa": "Metade dos parecidos está anunciada entre {a} e {b}.", "p_contando": "Calculando o valor...",
+  "p_pesa": "O que mais pesa no preço: {x}", "p_vende": "Não melhora a sua build, mas dá para vender.", "p_pouco": "Vale pouco: não compensa anunciar.",
+  "p_fora": "{n} atributo(s) desta peça não entram na conta do valor.", "p_fonte": "Estimativa pelos anúncios até {d} (StashSage). O preço de venda pode ser outro.",
+  "p_rede": "Sem internet para calcular o valor.", "p_liga": "Ainda não há cálculo de valor para esta liga.", "p_formato": "O cálculo de valor está fora do ar agora.",
+  "p_magico": "Por enquanto só calculo o valor de itens raros.", "p_tipo": "Este tipo de peça ainda não tem cálculo de valor.",
   "m_contando": "Calculando o dano real...", "m_igual": "igual", "m_dano": "Dano da build: {v}", "m_vida": "Vida efetiva: {v}",
   "m_fora": "Parte deste item não entrou na conta.", "m_mudou": "A conta do dano mudou o veredito da estimativa.", "p_log": "Passivas marcadas pelo registro do jogo.",
   "f_erro": "Não consegui atualizar agora.\nO filtro anterior continua valendo.\n({e})",
@@ -188,6 +193,11 @@ T = {
   "l_sem": "Windows has no text reader installed. Fill it in Character.", "l_pecas": "Only gear is left: open the panel, Add my gear, and press Ctrl+C on each piece.",
   "m_robo": "If the site asks you to confirm you are human, tick the box. It will remember you.",
   "r_parecidos": "See prices of similar items",
+  "p_vale": "Worth about {v}", "p_faixa": "Half of similar items are listed between {a} and {b}.", "p_contando": "Working out the price...",
+  "p_pesa": "What drives the price: {x}", "p_vende": "It doesn't improve your build, but it can sell.", "p_pouco": "Low value: not worth listing.",
+  "p_fora": "{n} modifier(s) on this item are not part of the estimate.", "p_fonte": "Estimate from listings up to {d} (StashSage). The final price may differ.",
+  "p_rede": "No internet to work out the price.", "p_liga": "No price estimates for this league yet.", "p_formato": "Price estimates are unavailable right now.",
+  "p_magico": "For now I only price rare items.", "p_tipo": "This item type has no price estimate yet.",
   "m_contando": "Working out real damage...", "m_igual": "same", "m_dano": "Build damage: {v}", "m_vida": "Effective life: {v}",
   "m_fora": "Part of this item is not in the calculation.", "m_mudou": "The damage calculation overruled the estimate.", "p_log": "Passives marked from the game's log.",
   "f_erro": "Could not update right now.\nThe previous filter still works.\n({e})",
@@ -239,6 +249,13 @@ def fmt_preco(ex, precos):
     return f"{ex:.2f} Exalted" if ex < 10 else f"{ex:.0f} Exalted"
 
 
+def fmt_faixa(de, ate, precos):
+    """(de, até) na mesma moeda, sem casas que a estimativa não garante."""
+    un, nome = next((u, n) for u, n in ((precos["divino"], "Divine"), (precos["caos"], "Chaos"), (1, "Exalted")) if ate >= u * 3 or u == 1)
+    f = lambda v: f"{v:.1f}" if v < 10 and un > 1 else f"{max(1, v):.0f}"
+    return f(de / un), f"{f(ate / un)} {nome}"
+
+
 class App:
     def __init__(self, raiz):
         self.r = raiz
@@ -260,6 +277,7 @@ class App:
         self.aviso = Aviso(raiz, BG, OURO, op)
         self.mercado = Mercado()
         self.motor, self.reais, self.fim_real, self.pedindo = motor.Motor(), {}, None, None
+        self.valores, self.fim_valor, self.pedindo_valor, self.joia = {}, None, None, None
         raiz.bind("<Destroy>", lambda e: e.widget is raiz and self.motor.fechar(), add="+")
         raiz.bind("<Destroy>", lambda e: e.widget is raiz and self.mercado.fechar(), add="+")
         self.log, self.avisados, self.nivel_area = None, set(), 0
@@ -444,7 +462,7 @@ class App:
 
     def estilos(self, w):
         for nome, cor, f in (("nome", OURO, ("Georgia", 12, "bold")), ("dim", DIM, ("Segoe UI", 9)),
-                             ("mais", VERDE, None), ("real_mais", VERDE, ("Segoe UI", 12, "bold")), ("real_menos", VERM, ("Segoe UI", 12, "bold")), ("perigo", VERM, ("Segoe UI", 11, "bold")), ("menos", VERM, None), ("aviso", AMAR, ("Segoe UI", 10, "bold")),
+                             ("mais", VERDE, None), ("real_mais", VERDE, ("Segoe UI", 12, "bold")), ("valor", OURO, ("Segoe UI", 14, "bold")), ("real_menos", VERM, ("Segoe UI", 12, "bold")), ("perigo", VERM, ("Segoe UI", 11, "bold")), ("menos", VERM, None), ("aviso", AMAR, ("Segoe UI", 10, "bold")),
                              ("sec", FG, ("Segoe UI", 10, "bold")), ("peca", OURO, ("Segoe UI", 10, "bold"))):
             w.tag_configure(nome, foreground=cor, **({"font": f} if f else {}))
 
@@ -682,6 +700,8 @@ class App:
         try:
             if self.fim_real:
                 self.receber_real()
+            if self.fim_valor:
+                self.receber_valor()
             while self.atalhos.fila:
                 self.atalho(self.atalhos.fila.pop(0))
         finally:
@@ -748,6 +768,7 @@ class App:
         por_atalho = time.monotonic() - self.pediu_item < 0.8
         self.sob.fixa = por_atalho and self.fixar
         pr = filtro.carregar_precos()
+        self.joia = None
         self.sob.info.configure(text=f"1 Divine = {pr['divino']:.0f} Exalted" if pr else "")
         try:
             self.item = leitor.ler(texto)
@@ -760,6 +781,10 @@ class App:
                 mapa = mapas.ler(texto)
                 if mapa:
                     self.mostrar_mapa(mapa)
+                    return
+                self.joia = valor.joia(texto)
+                if self.joia:
+                    self.mostrar_joia()
                     return
                 neg = leitor.ler_negociavel(texto)
                 self.mostrar_preco(*neg) if neg else self.mostrar_texto(self.t["erro_base"])
@@ -807,6 +832,85 @@ class App:
         if v["ok"]:
             p.append((t["v_nota_d" if unico else "v_cambio"], "dim"))
         return p + [(t["fonte"].format(f=fontes, d=time.strftime("%d/%m %H:%M", time.localtime(pr["quando"]))), "dim")]
+
+    # --- quanto vale um item raro
+    def valor_de(self, it):
+        """Estimativa pronta, "contando" enquanto calcula, ou o motivo de não ter ("rede", "liga"...)."""
+        k = it.texto
+        v = self.valores.get(k)
+        if v and time.monotonic() - v[0] < (3600 if isinstance(v[1], dict) else 60):
+            return v[1]
+        if self.pedindo_valor != k:
+            self.pedindo_valor, liga = k, self.liga()
+
+            def trabalho():
+                try:
+                    r = valor.estimar(it, liga)
+                except valor.ErroValor as e:
+                    r = str(e)
+                except Exception:                # arquivo de fora com algo inesperado não pode travar a janela
+                    r = "formato"
+                self.fim_valor = (k, r)
+            threading.Thread(target=trabalho, daemon=True).start()
+        return "contando"
+
+    def receber_valor(self):
+        (k, r), self.fim_valor = self.fim_valor, None
+        if len(self.valores) > 200:
+            self.valores.clear()
+        self.valores[k] = (time.monotonic(), r)
+        if k != self.pedindo_valor:
+            return
+        self.pedindo_valor = None
+        if self.item and self.item.texto == k:
+            self.mostrar_item(self.recado_item, chegou=True)
+        elif self.joia and self.joia.texto == k:
+            self.mostrar_joia(chegou=True)
+
+    def linhas_valor(self, it, serve=False):
+        """serve: a peça já melhora a build, então não sugere vender."""
+        t, ui, pr = self.t, self.est["ui"], filtro.carregar_precos()
+        if it.raridade not in ("raro", "magico") or it.nao_identificado or not pr:
+            return []
+        if it.raridade == "magico":
+            return [(t["p_magico"], "dim")]
+        r = self.valor_de(it)
+        if not isinstance(r, dict):
+            return [(t["p_" + r], "dim")]
+        a, b = fmt_faixa(r["de"], r["ate"], pr)
+        p = [(t["p_vale"].format(v=fmt_preco(r["ex"], pr)), "valor"), (t["p_faixa"].format(a=a, b=b), "dim")]
+        if r["ex"] < pr["caos"]:
+            p.append((t["p_pouco"], "dim"))
+        elif not serve:
+            p.append((t["p_vende"], "mais"))
+        if r["pesam"] and r["ex"] >= pr["caos"]:
+            nomes = [it.skill if ref == "skill" else re.sub(r"^(de|to|ao?) | em$", "", re.sub(r"\s+", " ", re.sub(r"[+]?#%?", "", leitor.rotulo(ref, ui))).strip()) for ref, _ in r["pesam"]]
+            p.append((t["p_pesa"].format(x=", ".join(dict.fromkeys(nomes))), "sec"))
+        n = len(r["fora"]) + len(it.desconhecidos)
+        if n:
+            p.append((t["p_fora"].format(n=n), "aviso"))
+        d = r["quando"].split("-")
+        return p + [(t["p_fonte"].format(d=f"{d[2]}/{d[1]}" if len(d) == 3 and ui == "pt" else r["quando"]), "dim")]
+
+    def botao_valor(self, pai, it):
+        """Raro que vale anunciar: copia a nota de venda. É o jogador quem põe à venda."""
+        r, pr = self.valores.get(it.texto, (0, None))[1], filtro.carregar_precos()
+        if isinstance(r, dict) and pr and r["ex"] >= pr["caos"]:
+            nota = filtro.preco_de_venda(r["ex"], pr)
+            b = self.botao(pai, self.t["v_nota"].format(p=nota.replace("~b/o ", "")), lambda: self.copiar(nota, b))
+            b.pack(side="bottom", fill="x", padx=2, pady=(4, 0))
+
+    def mostrar_joia(self, chegou=False):
+        it = self.joia
+        p = [(it.nome, "nome"), (it.base_local, "dim")] + self.linhas_valor(it, serve=True)
+        self.escrever(p)
+        for pai in (self.acoes, self.sob.acoes):
+            for w in pai.winfo_children():
+                w.destroy()
+            self.botao_valor(pai, it)
+        if self.sob.visivel if chegou else jogo_na_frente():
+            self.escrever(p, self.sob.txt)
+            self.sob.mostrar(manter_lugar=chegou)
 
     def mostrar_preco(self, nome, ref, qtd):
         p = [(nome, "nome")] + self.linhas_preco(ref, qtd)
@@ -1564,6 +1668,7 @@ class App:
         p.append((it.base_local if it.base_local != it.nome else SL[ui][res.slot], "dim"))
         if it.unico:
             p += self.linhas_preco(it.unico)
+        p += self.linhas_valor(it, serve=res.veredito in ("troca", "bloqueado", "sem_base"))
         if res.cadastro_errado and res.veredito == "sem_base":
             p.append((t["errado"].format(n=res.cadastro_errado, slot=SL[ui][res.slot]), "aviso"))
         elif "d_" + res.veredito in t:
@@ -1626,6 +1731,7 @@ class App:
         link = None if self.item.unico or self.item.nao_identificado else guia.parecidos(self.item, self.liga())
         if self.item.unico:
             self.botao_nota(pai, self.item.unico)
+        self.botao_valor(pai, self.item)
         if link:
             self.botao(pai, self.t["r_parecidos"], lambda: self.abrir_site(link)).pack(side="bottom", fill="x", padx=2, pady=(4, 0))
         if not self.pode_usar() or self.slot_salvo():
@@ -1640,7 +1746,7 @@ class App:
         if self.slot_salvo():
             self.mostrar_item(t["ja_uso"].format(slot=SL[ui][self.slot_salvo()]))
             return
-        self.pedindo = None                      # a tela agora é a de "salvo"; conta atrasada não passa por cima
+        self.pedindo = self.pedindo_valor = None # a tela agora é a de "salvo"; conta atrasada não passa por cima
         antigo, velho = self.equipados().get(slot), self.est["perso"]
         self.antes = json.loads(json.dumps({"itens": self.est["itens"], "perso": velho}))
         self.est["perso"] = novo = av.trocar_peca(velho, antigo, self.item)

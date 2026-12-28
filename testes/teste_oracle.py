@@ -709,6 +709,90 @@ Nível do Item: 17''')
                 self.assertIn(parte, rot[ref], lg)
                 self.assertNotIn(parte, rot["#% increased Spell Damage"], lg)
 
+    def test_valor_prepara_o_item(self):
+        """Contas feitas à mão com as regras do StashSage."""
+        from oracle import valor as V
+        cab = "Item Class: X\nRarity: Rare\nTeste\n{}\n--------\n{}\n--------\nItem Level: 80\n--------\n{}"
+        nome, x, _ = V.preparar(L.ler(cab.format("Silk Slippers", "Quality: +20% (augmented)\nEnergy Shield: 120 (augmented)\n--------\nSockets: S S",
+            "18% increased Armour, Evasion and Energy Shield (rune)\n--------\n30% increased Movement Speed\n+25 to maximum Energy Shield\n"
+            "60% increased Energy Shield\n+13% to Cold and Lightning Resistances")))
+        self.assertEqual(nome, "boots_es_only")
+        self.assertAlmostEqual(x.pop("es_norm"), 120 / (1.2 * 1.78) * 1.6)
+        self.assertEqual({k: v for k, v in x.items() if v}, {"extra_sockets": 1, "#% increased movement speed": 30,
+                         "#% to cold resistance": 13, "#% to lightning resistance": 13})
+        nome, x, _ = V.preparar(L.ler(cab.format("Crude Bow", "Quality: +20% (augmented)\nPhysical Damage: 120-210 (augmented)\nFire Damage: 20-41 (augmented)\n"
+            "Lightning Damage: 5-150 (augmented)\nCritical Hit Chance: 7.50% (augmented)\nAttacks per Second: 1.38 (augmented)",
+            "20% increased Physical Damage (rune)\nAdds 6 to 10 Fire Damage (rune)\n--------\n120% increased Physical Damage\nAdds 14 to 31 Fire Damage\n"
+            "Adds 5 to 150 Lightning Damage\n15% increased Attack Speed\n+30 to Dexterity")))
+        self.assertEqual((nome, x["crit_chance"], x["# to dexterity"]), ("bow", 7.5, 30))
+        for k, v in (("physical", 165 / 1.44), ("fire", 30.5 - 8), ("lightning", 77.5), ("total", 165 / 1.44 + 22.5 + 77.5)):
+            self.assertAlmostEqual(x["dps_" + k], v * 1.38, msg=k)
+        self.assertFalse(set(x) & V.JA_NO_DPS)
+        nome, x, origem = V.preparar(L.ler(ARMAGEDDON))
+        self.assertEqual((nome, x["level # chaos bolt"], x["# to level of all chaos spell skills"], x["#% more spell damage"]), ("wand", 4, 2, 26))
+        self.assertEqual(origem["#% more spell damage"], "#% more Spell Damage")
+        self.assertIsNone(V.preparar(L.ler(ARMAGEDDON.replace("Rare", "Magic"))))
+        self.assertEqual(V.separar("Adds 5 to 9 Fire Damage"), ("adds # to # fire damage", 7))
+        self.assertEqual(V.separar("Enemies within 1.5 m take 10% more damage"), ("enemies within 1.5 m take #% more damage", 10))
+
+    def test_valor_igual_nos_idiomas(self):
+        from oracle import valor as V
+        def raro(t, lg):
+            s = L.carregar(lg)["s"]
+            return t.replace(s["RARITY"] + "Y", s["RARITY"] + s["RARITY_RARE"])
+        certo = V.preparar(L.ler(raro(montar("en", "Withered Wand", MODS), "en")))[:2]
+        self.assertEqual(len(certo[1]), 6)
+        for lg in L.IDIOMAS:
+            self.assertEqual(V.preparar(L.ler(raro(montar(lg, "Withered Wand", MODS), lg)))[:2], certo, lg)
+            d = L.carregar(lg); s = d["s"]
+            base = next(k for k, v in d["outros"].items() if v == "Time-Lost Sapphire")
+            t = f"{s['ITEM_CLASS']}X\n{s['RARITY']}{s['RARITY_RARE']}\nTeste\n{base}\n--------\n{s['ITEM_LEVEL']}10\n--------\n" + d["rotulo"]["#% increased Cast Speed"].replace("#", "5")
+            j = V.joia(t)
+            self.assertEqual(V.preparar(j)[:2], ("time-lost_sapphire", {"#% increased cast speed": 5}), lg)
+            self.assertIsNone(V.joia(t.replace(s["RARITY_RARE"], s["RARITY_MAGIC"])), lg)
+        self.assertIsNone(V.joia("senha123"))
+
+    def test_valor_modelo(self):
+        import os, pickle, struct
+        from oracle import valor as V
+        texto = lambda t: b"i" + bytes([len(t)]) + t.encode()
+        arv = b"[$d#i\x03" + struct.pack(">3f", 1.5, 2, 4)
+        self.assertEqual(V._ubjson(b"{" + texto("a") + arv + texto("b") + b"[Ti\x05S" + texto("oi") + b"]}"), {"a": (1.5, 2, 4), "b": [True, 5, "oi"]})
+        m = V.Modelo.__new__(V.Modelo)
+        m.colunas, m.media, m.escala, m.base, m.lo, m.hi = ["x"], [10.0], [2.0], 1.0, 0.0, 5.5
+        m.arvores = [((1, -1, -1), (2, -1, -1), (0, 0, 0), (1.5, 2.0, 4.0))]
+        self.assertAlmostEqual(m.prever({"x": 12}), V.expm1(3))
+        self.assertAlmostEqual(m.prever({"x": 13}), V.expm1(5))       # igual ao corte vai para a direita
+        self.assertAlmostEqual(m.prever({}), V.expm1(3))
+
+        class Mau:
+            def __reduce__(self):
+                return os.system, ("exit 1",)
+        r = V._Leitor(V.io.BytesIO(pickle.dumps(Mau()))).load()       # arquivo de fora nunca executa nada
+        self.assertIsInstance(r, V._Peca)
+        from oracle.app import fmt_faixa
+        pr = {"divino": 376, "caos": 16}
+        self.assertEqual([fmt_faixa(*x, pr) for x in ((.4, 30), (31, 235), (367, 2700))], [("1", "30 Exalted"), ("1.9", "15 Chaos"), ("1.0", "7.2 Divine")])
+        for v in (5, 80, 5000, 1e6):
+            a, b = V.faixa(v)
+            self.assertTrue(a < v < b)
+
+    def test_valor_de_verdade(self):
+        """Com internet: baixa o modelo e confere que atributo melhor vale mais."""
+        from oracle import valor as V
+        try:
+            liga = json.loads(V.arquivo("bundled_league.json").read_bytes())["id"]
+            liga = json.loads(V.arquivo(liga + "__model_set.json").read_bytes())["league"]
+            a = V.estimar(L.ler(ARMAGEDDON), liga)
+        except V.ErroValor as e:
+            self.assertEqual(str(e), "rede")
+            self.skipTest("sem internet")
+        b = V.estimar(L.ler(ARMAGEDDON.replace("+2 to Level", "+6 to Level")), liga)
+        self.assertGreater(b["ex"], a["ex"] * 2)
+        self.assertTrue(0 < a["de"] < a["ex"] < a["ate"])
+        with self.assertRaises(V.ErroValor):
+            V.estimar(L.ler(ARMAGEDDON), "Outra Liga")
+
     def test_unico_tem_preco_nos_idiomas(self):
         for lg in L.IDIOMAS:
             d = L.carregar(lg); s = d["s"]

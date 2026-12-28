@@ -14,7 +14,7 @@
 
 - **Conhece seu personagem sem você digitar.** Nome, nível, ato e passivas vêm do registro do jogo. Atributos, espírito e resistências são lidos da tela de personagem quando você aperta **F8**.
 - **Avalia itens com uma tecla.** Passe o mouse no item, aperte **Ctrl+D** e uma janela ao lado do inventário diz se vale trocar, e por quê.
-- **Mostra preços.** Moedas, runas, essências e únicos: média do poe.ninja e do poe2scout. Para raros, um botão abre o site oficial com itens parecidos.
+- **Mostra preços.** Moedas, runas, essências e únicos: média do poe.ninja e do poe2scout. Raros e joias: uma estimativa na hora, feita no seu computador, com a faixa em que os parecidos estão anunciados e o que mais pesa no preço.
 - **Cria seu filtro de itens.** A cor é o valor, e roxo é a sua build. Equipamento de outras builds e únicos baratos ficam escondidos. Você escolhe entre leve, normal e forte.
 - **Avisa quando a troca derruba sua resistência.** Mostra de quanto para quanto, mesmo se o resto do item for melhor.
 - **Pesquisa itens parecidos sem sair do jogo.** Um clique abre a página oficial de trade numa janela por cima do jogo, já com a pesquisa feita. O Oracle não lê nada dela.
@@ -74,7 +74,7 @@ Ou compare o SHA-256 com o arquivo `SHA256.txt` da versão.
 - Só aperta teclas quando **você** aperta um atalho, e faz uma ação por aperto: copiar o item sob o mouse ou mandar um comando no chat. Nada roda sozinho, e ele nunca clica nem joga por você.
 - Nunca lê a memória nem muda arquivos do jogo.
 - Os dados do seu personagem ficam no seu computador, em `%LOCALAPPDATA%\NTZ Oracle`.
-- A internet é usada para preços (poe.ninja, poe2scout), o filtro base (GitHub), o guia em que você clica (PoE Vault) e para ver se há versão nova (GitHub).
+- A internet é usada para preços (poe.ninja, poe2scout, StashSage), o filtro base (GitHub), o guia em que você clica (PoE Vault) e para ver se há versão nova (GitHub).
 
 Foi feito para seguir a [política de ferramentas da GGG](https://www.pathofexile.com/developer/docs). A GGG não aprova nem recomenda ferramentas, então usar qualquer uma é escolha sua.
 
@@ -97,6 +97,6 @@ Python 3.11 no Windows, sem pacotes extras: `python ntz_oracle.pyw`. Testes: `py
 
 Copyright © 2026 João Pedro de Carvalho Soriano. Licença [GPL-3.0](LICENSE): pode usar, estudar e mudar; quem distribuir precisa manter o crédito e publicar o código com a mesma licença.
 
-Usa dados do [filtro do NeverSink](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2), do [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2) e do [RePoE](https://github.com/repoe-fork/poe2) e calcula o dano com o [Path of Building (PoE2)](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2), todos MIT, veja [licencas](licencas). A build de exemplo segue o [guia de Lollash e GhazzyTV](https://www.poe-vault.com/poe2/witch/infernalist/minion-leveling-build). Nomes e textos do jogo são da Grinding Gear Games.
+Usa dados do [filtro do NeverSink](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2), do [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2) e do [RePoE](https://github.com/repoe-fork/poe2) e calcula o dano com o [Path of Building (PoE2)](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2), e estima o preço dos raros com os modelos do [StashSage](https://github.com/rheinze08/StashSage), todos MIT, veja [licencas](licencas). A build de exemplo segue o [guia de Lollash e GhazzyTV](https://www.poe-vault.com/poe2/witch/infernalist/minion-leveling-build). Nomes e textos do jogo são da Grinding Gear Games.
 
 Não oficial. Sem vínculo com a Grinding Gear Games. *This product isn't affiliated with or endorsed by Grinding Gear Games in any way.*

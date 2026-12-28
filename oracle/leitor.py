@@ -259,10 +259,13 @@ def _modelos():
     return r
 
 
-def em_ingles(it):
-    """O item no texto que o Path of Building entende, com os números originais de cada linha."""
+RUNA = re.compile(r"[(（][^()（）]*(?:run[ea]|рун|ルーン|룬|รูน)[^()（）]*[)）]\s*$", re.I)
+
+
+def linhas_em_ingles(it):
+    """([(tipo, texto em inglês com os números do item, atributo)], qualidade, nível do item); tipo: "fixo", "runa" ou "mod"."""
     d, linhas = carregar(it.idioma), [l.strip() for l in it.texto.replace("\r\n", "\n").split("\n")]
-    s, mods, fixos, k, implicito = d["s"], [], [], 0, False
+    s, r_, k, implicito = d["s"], [], 0, False
     pular = [v.rstrip() for c, v in s.items() if v.rstrip().endswith((":", "："))]
     ini = next((i for i, l in enumerate(linhas) if SEP.match(l)), 0)
     qual, nivel = 0, 0
@@ -294,9 +297,16 @@ def em_ingles(it):
                 texto = re.sub(r"([+\-]?)#", lambda m: (lambda v: ("+" if m[1] == "+" and v[0] != "-" else "") + v)(next(nums, "1")),
                                _modelos().get((ref, neg)) or _modelos().get((ref, False)) or ref)
                 texto = re.sub(r"(?m)^(\d[\d.]*%?) to (?!\d)", r"+\1 to ", texto)       # o motor só entende "+19 to maximum Mana"
-                (fixos if implicito or marca and marca[1] == "implicit" else mods).append(texto)
+                r_.append(("runa" if RUNA.search(bloco) else "fixo" if implicito or marca and marca[1] == "implicit" else "mod", texto, ref))
                 k += n - 1
                 break
+    return r_, qual, nivel
+
+
+def em_ingles(it):
+    """O item no texto que o Path of Building entende."""
+    linhas, qual, nivel = linhas_em_ingles(it)
+    fixos, mods = [x for t, x, _ in linhas if t == "fixo"], [x for t, x, _ in linhas if t != "fixo"]
     rar = "UNIQUE" if it.unico else {"raro": "RARE", "magico": "MAGIC"}.get(it.raridade, "RARE" if mods else "NORMAL")
     cab = [f"Rarity: {rar}"] + ([it.base] if rar in ("MAGIC", "NORMAL") else [it.unico or "NTZ", it.base])
     return "\n".join(cab + [f"Item Level: {nivel or 1}", f"Quality: {qual}", f"LevelReq: {it.nivel}", f"Implicits: {len(fixos)}"]
