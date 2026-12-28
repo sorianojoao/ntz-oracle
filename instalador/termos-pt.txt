@@ -21,7 +21,7 @@ O programa foi feito para seguir a política de ferramentas da Grinding Gear Gam
 Preço, dano e avisos ajudam a decidir, mas podem errar.
 
 7. SEUS DADOS
-Os dados do personagem ficam no seu computador, em %LOCALAPPDATA%\NTZ Oracle. O programa lê o registro do jogo (Client.txt), o item que você copia, a tela do personagem quando você pede e arquivos .build em Downloads. A internet é usada para baixar preços, filtro e guias e para ver se há versão nova.
+Os dados do personagem ficam no seu computador, em %LOCALAPPDATA%\NTZ Oracle. O programa lê o registro do jogo (Client.txt), o item que você copia, a tela do personagem quando você pede e arquivos .build em Downloads. A internet é usada para baixar preços, filtro e guias e para ver se há versão nova. O programa instalado baixa e instala as versões novas sozinho, com o jogo fechado; dá para desligar na aba Mais.
 
 8. SEM GARANTIA
 O programa é entregue como está, sem garantia. Até onde a lei permite, o autor não responde por danos causados pelo uso.

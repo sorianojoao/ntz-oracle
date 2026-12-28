@@ -307,6 +307,57 @@ Nível do Item: 17''')
         a.write_text(b + 'Generating level 33 area "G3_1" with seed 1\n', encoding="utf8")
         self.assertEqual(r.ler(), [("nivel_area", 33), ("area", "G3_1")]); self.assertEqual((R.ato("G3_1"), R.ato("Sanctum_1")), (3, None))
 
+    def test_abrir_com_o_windows(self):
+        import tempfile, threading, time, winreg
+        from unittest import mock
+        from oracle import inicio as I
+        base = r"Software\\NTZOracleTeste".replace("\\\\", "\\")
+        d = Path(tempfile.mkdtemp())
+        with mock.patch.multiple(I, RUN=base, APROVADO=base + "A", ABRIR=d / "abrir", FECHAR=d / "fechar"):
+            try:
+                self.assertFalse(I.ligado()); I.ligar(False)                      # desligar o que não existe não é erro
+                I.ligar(True); self.assertTrue(I.ligado()); self.assertTrue(I.comando().endswith(I.QUIETO))
+                with winreg.CreateKey(winreg.HKEY_CURRENT_USER, base + "A") as k:
+                    winreg.SetValueEx(k, I.NOME, 0, winreg.REG_BINARY, b"\x03" + bytes(11))
+                self.assertFalse(I.ligado())                                      # desativado no Gerenciador de Tarefas
+                I.ligar(True); self.assertTrue(I.ligado())
+                I.ligar(False); self.assertFalse(I.ligado())
+            finally:
+                for x in (base, base + "A"):
+                    try: winreg.DeleteKey(winreg.HKEY_CURRENT_USER, x)
+                    except OSError: pass
+            v = iter([None, None, (0, 0, 1, 1)])
+            self.assertTrue(I.esperar(lambda: next(v), 0.01))                     # o jogo abriu
+            threading.Timer(0.1, (d / "abrir").touch).start(); self.assertTrue(I.esperar(lambda: None, 0.01))
+            (d / "fechar").touch(); self.assertFalse(I.esperar(lambda: None, 0.01)); self.assertFalse((d / "fechar").exists())
+
+    def test_atualizar_sozinho(self):
+        import hashlib, io, tempfile
+        from unittest import mock
+        from oracle import atualizar as A
+        d, exe = Path(tempfile.mkdtemp()), b"instalador" * 9000
+        nome, url = "NTZ-Oracle-v99.0.0-instalador.exe", f"https://github.com/{A.REPO}/releases/download/v99.0.0/"
+        def l(**k):
+            a = {"name": nome, "digest": "sha256:" + hashlib.sha256(exe).hexdigest(), "size": len(exe), "browser_download_url": url + nome}
+            return {"tag_name": k.pop("tag", "v99.0.0"), "assets": [{**a, **k}]}
+        self.assertEqual(A.escolher(l())[0], "99.0.0")
+        for x in (l(tag="v0.9.0"), l(tag="v" + A.VERSAO), l(tag="v99.0.0; x"), l(digest=None), l(name="outro.exe"), l(size=10**9),
+                  l(browser_download_url="https://exemplo.com/" + nome), {**l(), "prerelease": True}, {}):
+            self.assertIsNone(A.escolher(x), x)
+        abrir, rodou = lambda r, timeout: io.BytesIO(exe), []
+        with mock.patch.multiple(A, PASTA=d, NOTA=d / "pronta.json", DADOS_JOGADOR=d / "p.json"):
+            self.assertEqual(A.baixar(l(), abrir), "")                            # pelo código ou pelo zip: só avisa
+            with mock.patch.object(A, "pasta_instalada", lambda: d):
+                self.assertEqual(A.baixar(l(digest="sha256:" + "0" * 64), abrir), "")      # arquivo diferente do anunciado
+                self.assertFalse(A.aplicar("normal", rodou.append)); self.assertFalse(list(d.glob("*.exe")))
+                (d / "p.json").write_text('{"atualizar": false}'); self.assertEqual(A.baixar(l(), abrir), "")
+                (d / "p.json").unlink(); self.assertEqual(A.baixar(l(), abrir), "99.0.0")
+                roda = lambda c, **k: rodou.append(c)
+                self.assertTrue(A.aplicar("quieto", roda)); self.assertIn("/REABRIR=quieto", rodou[0])
+                self.assertFalse(A.aplicar("quieto", roda)); self.assertEqual(A.baixar(l(), abrir), "")    # uma tentativa por versão
+                A.limpar(); A.baixar(l(), abrir); (d / "instalador.exe").write_bytes(b"trocado")
+                self.assertFalse(A.aplicar("", roda)); self.assertEqual(len(rodou), 1)
+
     def test_mapa_atual(self):
         import tempfile
         from oracle import registro as R

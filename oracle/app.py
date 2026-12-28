@@ -9,16 +9,16 @@ import tkinter as tk
 import webbrowser
 
 from . import avaliador as av
-from . import baixar, builds, campanha, filtro, guia, leitor, mapas, motor, passos, registro, tela, teclas, valor
+from . import atualizar, baixar, builds, campanha, filtro, guia, inicio, leitor, mapas, motor, passos, registro, tela, teclas, valor
 from .mercado import Mercado
 from .pastas import DADOS, RAIZ, REPO, VERSAO, idioma_do_windows
 from .sobreposicao import Aviso, Botaozinho, Sobreposicao, area_jogo, jogo_na_frente
 
 ARQ = DADOS / "personagem.json"
-ABRIR = DADOS / "abrir"
+from .inicio import ABRIR, FECHAR
 REPETIR = 5           # segundos para o segundo Ctrl+C contar como "estou usando"
 AUTO = True           # atualiza preços e filtro ao abrir, se tiverem mais de 6 horas
-PADRAO = {"ui": idioma_do_windows(), "opacidade": 0.88, "perfil": "ed_lacaios", "itens": {}, "orcamento": 7, "liga_manual": "", "atalhos": {}, "forca": filtro.NORMAL,
+PADRAO = {"ui": idioma_do_windows(), "opacidade": 0.88, "perfil": "ed_lacaios", "itens": {}, "orcamento": 7, "liga_manual": "", "atalhos": {}, "atualizar": True, "forca": filtro.NORMAL,
           "perso": {"nome": "", "nivel": 1, "str": 0, "dex": 0, "int": 0, "espirito": 0, "fogo": 0, "gelo": 0, "raio": 0, "caos": 0}}
 DO_PERSONAGEM = ("perso", "itens", "pegas", "bonus", "ato", "feitos", "build", "por_build", "habilidades", "classe")     # muda junto com o personagem
 RECARREGAR = "/reloaditemfilter"                 # comando de chat do próprio jogo
@@ -76,10 +76,12 @@ T = {
   "d_sem_base": "Copie o item que você usa em {slot}\ne clique em \"É o que eu uso\".",
   "d_nao_ident": "Os atributos ainda estão escondidos.", "d_fora": "Este tipo de arma não entra na build escolhida.",
   "ganha": "Ganha", "perde": "Perde", "tem": "O que ele tem", "falta": "Falta", "pontos": "{v:+.0f} pontos (estimativa)",
-  "uso": "É o que eu uso", "uso1": "Uso no anel 1", "uso2": "Uso no anel 2", "perso": "Personagem", "sair": "Encerrar o NTZ Oracle", "hab": "Habilidades", "filtro": "Atualizar filtro e preços", "baixando": "Baixando preços...",
+  "uso": "É o que eu uso", "uso1": "Uso no anel 1", "uso2": "Uso no anel 2", "perso": "Personagem", "sair": "Encerrar o NTZ Oracle", "i_com": "Abrir com o Windows: {x}", "i_sim": "sim", "i_nao": "não",
+  "i_erro": "O Windows não deixou mudar essa opção.", "hab": "Habilidades", "filtro": "Atualizar filtro e preços", "baixando": "Baixando preços...",
   "f_ok": "Filtro atualizado!\nNo jogo: Opções > Jogo > Filtro de Itens.\nEscolha \"NTZ Oracle\" ou clique em recarregar.\n\nJá está escolhido? Digite no chat do jogo: /reloaditemfilter",
   "f_copiar": "Copiar o comando", "f_mudou": "Filtro atualizado", "f_mudou_d": "Para valer, aperte F7 no jogo (ou digite no chat: /reloaditemfilter)",
-  "liga_manual": "Liga (vazio = atual)", "v_nova": "Versão {v} disponível: baixar", "v_build": "Escolher minha build",
+  "liga_manual": "Liga (vazio = atual)", "v_nova": "Versão {v} disponível: baixar", "v_pronta": "Versão {v} pronta: instalo quando o jogo fechar",
+  "u_com": "Atualizar sozinho: {x}", "v_build": "Escolher minha build",
   "v_ola": "BEM-VINDO AO NTZ ORACLE", "v_texto": "Eu mostro se um item é melhor que o seu, quanto ele vale e o que fazer no seu nível, seguindo a build que você escolher.\n\nPara eu conhecer seu personagem, sem digitar nada:\n1.  no jogo, abra a tela de personagem (C)\n2.  aperte {k}\n\nO que eu leio:\n•  a tela de personagem, uma vez a cada {k}\n•  o item sob o mouse, quando você aperta Ctrl+D (ou Ctrl+C)\n•  o registro do jogo (Client.txt): nível, área e passivas\n•  arquivos .build que chegam em Downloads\n\nNada disso sai do seu computador. Eu não clico, não jogo por você e não mexo no jogo.",
   "q_titulo": "MELHOR, MAS DERRUBA RESISTÊNCIA", "q_linha": "Resistência a {e}: {a}% → {d}%", "q_nome": {"fogo": "fogo", "gelo": "gelo", "raio": "raio", "caos": "caos"},
   "v_nota": "Copiar preço: {p}", "v_nota_d": "Para vender: ponha na aba de venda e cole esse preço na nota do item. É um pouco abaixo da média, para sair mais rápido.",
@@ -169,10 +171,11 @@ T = {
   "d_sem_base": "Copy the item you wear in {slot}\nand click \"I'm using this\".",
   "d_nao_ident": "Its stats are still hidden.", "d_fora": "This weapon type isn't used by the selected build.",
   "ganha": "Gains", "perde": "Loses", "tem": "What it has", "falta": "Missing", "pontos": "{v:+.0f} points (estimate)",
-  "uso": "I'm using this", "uso1": "Using as ring 1", "uso2": "Using as ring 2", "perso": "Character", "sair": "Quit NTZ Oracle", "hab": "Skills", "filtro": "Update filter and prices", "baixando": "Downloading prices...",
+  "uso": "I'm using this", "uso1": "Using as ring 1", "uso2": "Using as ring 2", "perso": "Character", "sair": "Quit NTZ Oracle", "i_com": "Start with Windows: {x}", "i_sim": "yes", "i_nao": "no", "i_erro": "Windows did not allow this change.", "hab": "Skills", "filtro": "Update filter and prices", "baixando": "Downloading prices...",
   "f_ok": "Filter updated!\nIn game: Options > Game > Item Filter.\nPick \"NTZ Oracle\" or hit reload.\n\nAlready picked? Type in the game chat: /reloaditemfilter",
   "f_copiar": "Copy the command", "f_mudou": "Filter updated", "f_mudou_d": "To apply it, press F7 in game (or type in chat: /reloaditemfilter)",
-  "liga_manual": "League (empty = current)", "v_nova": "Version {v} is out: download", "v_build": "Choose my build",
+  "liga_manual": "League (empty = current)", "v_nova": "Version {v} is out: download", "v_pronta": "Version {v} is ready: installs when the game closes",
+  "u_com": "Update by itself: {x}", "v_build": "Choose my build",
   "v_ola": "WELCOME TO NTZ ORACLE", "v_texto": "I tell you if an item is better than yours, what it sells for and what to do at your level, following the build you choose.\n\nTo let me know your character, without typing:\n1.  in game, open the character screen (C)\n2.  press {k}\n\nWhat I read:\n•  the character screen, once per {k} press\n•  the item under your mouse, when you press Ctrl+D (or Ctrl+C)\n•  the game log (Client.txt): level, area and passives\n•  .build files that land in Downloads\n\nNone of it leaves your computer. I don't click, play for you or touch the game.",
   "q_titulo": "BETTER, BUT COSTS RESISTANCE", "q_linha": "{e} resistance: {a}% → {d}%", "q_nome": {"fogo": "Fire", "gelo": "Cold", "raio": "Lightning", "caos": "Chaos"},
   "v_nota": "Copy price: {p}", "v_nota_d": "To sell: put it in a for-sale tab and paste this price in the item's note. It is a bit under the average, to sell faster.",
@@ -285,10 +288,11 @@ class App:
         self.pilula = Botaozinho(raiz, BG, OURO, self.alternar)
         self.fixar, self.seq_pedido = False, None
         self.aberto, self.jogo_visto, self.vivo = False, False, True
+        self.volta = False                       # o jogo fechou e o jogador quer o programa pronto para a próxima vez
         self.baixando, self.fim_filtro, self.refiltrar, self.trocou_sozinho = False, None, False, False
         self.guia_b, self.fim_guia = None, None
         self.copia = ("", 0.0)                   # último item copiado e quando: repetir = "estou usando"
-        self.antes, self.versao_nova, self.fim_versao = None, "", ""
+        self.antes, self.versao_nova, self.fim_versao, self.versao_pronta = None, "", "", False
         self.teclado = {**teclas.PADRAO, **{k: v for k, v in (self.est.get("atalhos") or {}).items() if k in teclas.PADRAO and teclas.ler(v)}}
         self.atalhos = teclas.Atalhos(self.teclado, jogo_na_frente)
         self.pediu_item = 0.0                    # quando o atalho de item foi apertado: não vale como "copiei de novo, estou usando"
@@ -325,11 +329,16 @@ class App:
         return est
 
     def ver_versao(self):
-        """Só pergunta ao GitHub qual é a última versão. Não baixa nem instala nada."""
+        """Pergunta ao GitHub qual é a última versão. No programa instalado, já baixa e confere; instalar é só com o jogo fechado."""
         try:
-            v = json.loads(filtro.baixar(f"https://api.github.com/repos/{REPO}/releases/latest"))["tag_name"].lstrip("v")
+            novo = json.loads(filtro.baixar(f"https://api.github.com/repos/{REPO}/releases/latest"))
+            v = novo["tag_name"].lstrip("v")
             num = lambda x: [int(n) for n in x.split(".")]
             if num(v) > num(VERSAO):
+                try:
+                    self.versao_pronta = atualizar.baixar(novo) == v
+                except OSError:
+                    self.versao_pronta = False
                 self.fim_versao = v
         except (OSError, ValueError, KeyError, AttributeError):
             pass
@@ -372,7 +381,7 @@ class App:
         self.pintar_abas()
         tk.Label(self.r, text=self.t["rodape"].split("\n")[0], bg=BG, fg=DIM, font=("Segoe UI", 7)).pack(side="bottom", pady=4)
         if self.versao_nova:
-            self.botao(self.r, self.t["v_nova"].format(v=self.versao_nova), lambda: webbrowser.open(f"https://github.com/{REPO}/releases/latest"),
+            self.botao(self.r, self.t["v_pronta" if self.versao_pronta else "v_nova"].format(v=self.versao_nova), self.pegar_versao,
                        BG, VERDE).pack(side="bottom")
         self.acoes = tk.Frame(self.r, bg=BG)
         self.acoes.pack(side="bottom", fill="x", padx=12, pady=4)
@@ -432,8 +441,11 @@ class App:
         for texto, cmd, cor in ((t["b_trocar"].format(n=self.perfil["nome"][self.est["ui"]][:40]).replace("  ▾", ""), self.mostrar_builds, OURO),
                                 (t["cad"], self.alternar_cadastro, FG), (t["perso"], self.janela_perso, FG), (t["hab"], self.janela_hab, FG),
                                 (t["filtro"], self.atualizar_filtro, FG), (t["forca"][self.est["forca"]], self.trocar_forca, FG),
-                                ("English" if self.est["ui"] == "pt" else "Português", self.trocar_ui, FG), (t["sair"], self.r.destroy, DIM)):
-            largo = cmd == self.mostrar_builds or cmd == self.r.destroy
+                                ("English" if self.est["ui"] == "pt" else "Português", self.trocar_ui, FG),
+                                (t["i_com"].format(x=t["i_sim" if inicio.ligado() else "i_nao"]), self.trocar_inicio, FG),
+                                *([(t["u_com"].format(x=t["i_sim" if self.est["atualizar"] else "i_nao"]), self.trocar_atualizar, FG)] if atualizar.pasta_instalada() else []),
+                                (t["sair"], self.r.destroy, DIM)):
+            largo = cmd in (self.mostrar_builds, self.r.destroy)
             q = tk.Frame(w, bg=CARD, width=374 if largo else 181, height=34)
             q.pack_propagate(False)
             b = self.botao(q, texto, cmd, BG, cor)
@@ -450,6 +462,25 @@ class App:
             if nome in self.atalhos.ocupados:
                 w.insert("end", "   " + t["k_ocupado"], "menos")
         w.configure(state="disabled")
+
+    def pegar_versao(self):
+        if not self.versao_pronta:
+            webbrowser.open(f"https://github.com/{REPO}/releases/latest")
+        elif not area_jogo() and atualizar.aplicar("normal"):
+            self.r.destroy()
+
+    def trocar_atualizar(self):
+        self.est["atualizar"] = not self.est["atualizar"]
+        self.gravar()
+        self.mostrar_mais()
+
+    def trocar_inicio(self):
+        try:
+            inicio.ligar(not inicio.ligado())
+        except OSError:
+            self.mostrar_texto(self.t["i_erro"])
+            return
+        self.mostrar_mais()
 
     def mostrar_passivas(self):
         w = self.abrir_tela("passivas", self.t["a_pass"])
@@ -521,6 +552,12 @@ class App:
         if area:
             self.jogo_visto = True
         elif self.jogo_visto:                    # o jogo fechou: fecha junto
+            liga = inicio.ligado()
+            self.volta = not atualizar.aplicar("quieto" if liga else "") and liga      # se atualizou, quem reabre é o instalador
+            self.r.destroy()
+            return
+        if FECHAR.exists():                      # o instalador vai trocar os arquivos
+            FECHAR.unlink(missing_ok=True)
             self.r.destroy()
             return
         if ABRIR.exists():                       # abriram o programa de novo
@@ -1936,6 +1973,7 @@ def autoteste(saida, imagem=None):
 def main():
     if len(sys.argv) > 2 and sys.argv[1] == "--autoteste":
         return autoteste(*sys.argv[2:4])
+    quieto, trava = inicio.QUIETO in sys.argv, None
     if sys.platform == "win32":
         try:
             ctypes.windll.shcore.SetProcessDpiAwareness(1)
@@ -1943,11 +1981,22 @@ def main():
             pass
         # Uma cópia só: abrir de novo apenas mostra o painel da que já está rodando.
         k = ctypes.WinDLL("kernel32", use_last_error=True)
+        k.CreateMutexW.restype, k.CloseHandle.argtypes = ctypes.c_void_p, [ctypes.c_void_p]
         trava = k.CreateMutexW(None, False, "NTZOracleUnico" + ("Teste" if "NTZ_ORACLE_DADOS" in os.environ else ""))
         if trava and ctypes.get_last_error() == 183:
-            ABRIR.parent.mkdir(parents=True, exist_ok=True)
-            ABRIR.touch()
+            if not quieto:
+                ABRIR.parent.mkdir(parents=True, exist_ok=True)
+                ABRIR.touch()
             return
+    FECHAR.unlink(missing_ok=True)
+    if not area_jogo() and atualizar.aplicar("quieto" if quieto else "normal"):
+        return
+    if quieto and not inicio.esperar(area_jogo):
+        return
     raiz = tk.Tk()
-    App(raiz)
+    app = App(raiz)
     raiz.mainloop()
+    if app.volta:
+        if trava:
+            k.CloseHandle(trava)                 # sem isto o processo novo acharia que já existe um aberto
+        inicio.recomecar()

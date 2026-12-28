@@ -50,17 +50,18 @@ Funcionam só com o jogo na frente, no mesmo estilo do Exiled Exchange 2. Se os 
 1. Baixe `NTZ-Oracle-…-instalador.exe` na [última versão](https://github.com/sorianojoao/ntz-oracle/releases/latest).
 2. Abra, aceite os termos e conclua. Não pede senha de administrador e não precisa de Python. Prefere sem instalador? Baixe o `.zip`, extraia tudo e abra **NTZ Oracle.exe**.
 3. Deixe o jogo em **janela sem bordas**.
-4. No jogo, abra a tela de personagem (**C**) e aperte **F8**.
-5. Escolha sua build no painel. A etiqueta **NTZ** na borda esquerda do jogo abre ele.
-6. Em Opções > Jogo > Filtro de Itens, escolha **NTZ Oracle**. Quando o filtro mudar, aperte **F7** no jogo.
-7. Opcional: clique em **Cadastrar peças** e dê Ctrl+D (ou Ctrl+C) em cada peça que você usa, para ele comparar.
+4. Ele fecha junto com o jogo. Para já estar pronto toda vez, ligue **Abrir com o Windows** no instalador ou na aba **Mais**: ele fica escondido até o jogo abrir.
+5. No jogo, abra a tela de personagem (**C**) e aperte **F8**.
+6. Escolha sua build no painel. A etiqueta **NTZ** na borda esquerda do jogo abre ele.
+7. Em Opções > Jogo > Filtro de Itens, escolha **NTZ Oracle**. Quando o filtro mudar, aperte **F7** no jogo.
+8. Opcional: clique em **Cadastrar peças** e dê Ctrl+D (ou Ctrl+C) em cada peça que você usa, para ele comparar.
 
 O Windows pode mostrar "O Windows protegeu o computador", porque o programa não tem assinatura paga. Confira o arquivo antes (abaixo) e depois clique em *Mais informações > Executar assim mesmo*.
 
 **Confira o que você baixou.** O instalador é montado pelo GitHub a partir deste código, não à mão:
 
 ```
-gh attestation verify NTZ-Oracle-v1.0.0-instalador.exe --repo sorianojoao/ntz-oracle
+gh attestation verify NTZ-Oracle-v1.0.1-instalador.exe --repo sorianojoao/ntz-oracle
 ```
 
 Ou compare o SHA-256 com o que está no texto da versão.
@@ -77,7 +78,8 @@ Ou compare o SHA-256 com o que está no texto da versão.
 - Só aperta teclas quando **você** aperta um atalho, e faz uma ação por aperto: copiar o item sob o mouse ou mandar um comando no chat. Nada roda sozinho, e ele nunca clica nem joga por você.
 - Nunca lê a memória nem muda arquivos do jogo.
 - Os dados do seu personagem ficam no seu computador, em `%LOCALAPPDATA%\NTZ Oracle`.
-- A internet é usada para preços (poe.ninja, poe2scout, StashSage), o filtro base (GitHub), o guia em que você clica (PoE Vault) e para ver se há versão nova (GitHub).
+- A internet é usada para preços (poe.ninja, poe2scout, StashSage), o filtro base (GitHub), o guia em que você clica (PoE Vault) e para procurar e baixar versões novas (GitHub).
+- O programa instalado se atualiza sozinho: baixa o instalador oficial, confere o SHA-256 com o que o GitHub informa e instala só com o jogo fechado. Dá para desligar na aba **Mais**. O zip só avisa que saiu versão nova.
 
 Foi feito para seguir a [política de ferramentas da GGG](https://www.pathofexile.com/developer/docs). A GGG não aprova nem recomenda ferramentas, então usar qualquer uma é escolha sua.
 

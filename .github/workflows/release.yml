@@ -44,6 +44,22 @@ jobs:
           $r = Get-Content teste2.json -Raw -Encoding utf8 | ConvertFrom-Json
           if (-not ($r.dano -gt 0)) { throw "programa instalado nao passou" }
           Start-Process -Wait "inst/unins000.exe" -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES"
+      - name: atualiza por cima da versao publicada, com ela aberta
+        shell: pwsh
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release download --repo $env:GITHUB_REPOSITORY -p "*-instalador.exe" -D antiga
+          $s = "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"
+          Start-Process -Wait (Get-ChildItem antiga/*.exe).FullName -ArgumentList ($s + "/DIR=$pwd\inst2")
+          $velho = Start-Process -PassThru "inst2/NTZ Oracle.exe"
+          Start-Sleep 8
+          $p = Start-Process -Wait -PassThru (Get-ChildItem NTZ-Oracle-*-instalador.exe).FullName -ArgumentList $s
+          if ($p.ExitCode) { throw "atualizacao falhou" }
+          if (-not $velho.HasExited) { throw "a versao antiga continuou aberta" }
+          Start-Process -Wait "inst2/NTZ Oracle.exe" -ArgumentList "--autoteste", "$pwd\teste3.json"
+          $r = Get-Content teste3.json -Raw -Encoding utf8 | ConvertFrom-Json
+          if ("v$($r.versao)" -ne $env:GITHUB_REF_NAME) { throw "nao atualizou" }
+          Start-Process -Wait "inst2/unins000.exe" -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES"
       - uses: actions/attest-build-provenance@v4
         with: { subject-path: "NTZ-Oracle-*" }
       - shell: pwsh

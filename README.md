@@ -50,17 +50,18 @@ They only work with the game in front, in the style of Exiled Exchange 2. If bot
 1. Download `NTZ-Oracle-…-instalador.exe` from the [latest release](https://github.com/sorianojoao/ntz-oracle/releases/latest).
 2. Open it, accept the terms and finish. It does not ask for administrator rights and needs no Python. Prefer no installer? Get the `.zip`, extract it all and open **NTZ Oracle.exe**.
 3. Set the game to **Windowed Fullscreen**.
-4. In game, open the character screen (**C**) and press **F8**.
-5. Pick your build in the panel. The small **NTZ** tab on the left edge of the game opens it.
-6. In Options > Game > Item Filter, choose **NTZ Oracle**. When the filter changes, press **F7** in game.
-7. Optional: click **Add my gear** and press Ctrl+D (or Ctrl+C) on each piece you wear, so it can compare.
+4. It closes with the game. To have it ready every time, turn on **Start with Windows** in the installer or in the **More** tab: it stays hidden until the game opens.
+5. In game, open the character screen (**C**) and press **F8**.
+6. Pick your build in the panel. The small **NTZ** tab on the left edge of the game opens it.
+7. In Options > Game > Item Filter, choose **NTZ Oracle**. When the filter changes, press **F7** in game.
+8. Optional: click **Add my gear** and press Ctrl+D (or Ctrl+C) on each piece you wear, so it can compare.
 
 Windows may show "Windows protected your PC", because the program has no paid signature. Check the file first (below), then *More info > Run anyway*.
 
 **Check your download.** The installer is built by GitHub from this code, not by hand:
 
 ```
-gh attestation verify NTZ-Oracle-v1.0.0-instalador.exe --repo sorianojoao/ntz-oracle
+gh attestation verify NTZ-Oracle-v1.0.1-instalador.exe --repo sorianojoao/ntz-oracle
 ```
 
 Or compare its SHA-256 with the one in the release notes.
@@ -77,7 +78,8 @@ Or compare its SHA-256 with the one in the release notes.
 - It only presses keys when **you** press a shortcut, one action per press: copy the item under your mouse or send one chat command. Nothing runs on its own, and it never clicks or plays for you.
 - It never reads game memory and never changes game files.
 - Your character data stays on your computer, in `%LOCALAPPDATA%\NTZ Oracle`.
-- Internet is used for prices (poe.ninja, poe2scout, StashSage), the base filter (GitHub), the guide you click (PoE Vault) and to check for a new version (GitHub).
+- Internet is used for prices (poe.ninja, poe2scout, StashSage), the base filter (GitHub), the guide you click (PoE Vault) and to check for and download new versions (GitHub).
+- The installed program updates itself: it downloads the official installer, checks its SHA-256 against the one GitHub reports and installs it only while the game is closed. Turn it off in the **More** tab. The zip only tells you there is a new version.
 
 It was written to follow GGG's [third-party policy](https://www.pathofexile.com/developer/docs). GGG does not approve or endorse tools, so using any of them is your own choice.
 

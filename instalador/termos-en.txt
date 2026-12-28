@@ -21,7 +21,7 @@ The program was written to follow Grinding Gear Games' third-party policy: it do
 Prices, damage and warnings help you decide, but they can be wrong.
 
 7. YOUR DATA
-Character data stays on your computer, in %LOCALAPPDATA%\NTZ Oracle. The program reads the game log (Client.txt), the item you copy, the character screen when you ask and .build files in Downloads. The internet is used to download prices, the filter and guides and to check for a new version.
+Character data stays on your computer, in %LOCALAPPDATA%\NTZ Oracle. The program reads the game log (Client.txt), the item you copy, the character screen when you ask and .build files in Downloads. The internet is used to download prices, the filter and guides and to check for a new version. The installed program downloads and installs new versions by itself while the game is closed; you can turn this off in the More tab.
 
 8. NO WARRANTY
 The program is provided as is, without warranty. As far as the law allows, the author is not liable for damage caused by its use.
