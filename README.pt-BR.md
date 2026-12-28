@@ -4,7 +4,7 @@
 
 **Ajudante gratuito para Path of Exile 2.** Ele diz se um item é melhor que o seu, quanto vale e o que fazer no seu nível, e cria um filtro de itens para a *sua* build.
 
-[![Downloads](https://img.shields.io/github/downloads/sorianojoao/ntz-oracle/total?style=for-the-badge&label=Downloads&color=d4a94e)](https://github.com/sorianojoao/ntz-oracle/releases) [![Versão](https://img.shields.io/github/v/release/sorianojoao/ntz-oracle?style=for-the-badge&label=Vers%C3%A3o&color=2b2622)](https://github.com/sorianojoao/ntz-oracle/releases/latest) ![Gratuito](https://img.shields.io/badge/Gratuito-PolyForm%20NC-2b2622?style=for-the-badge)
+[![Downloads](https://img.shields.io/github/downloads/sorianojoao/ntz-oracle/total.svg?style=for-the-badge&label=Downloads&color=d4a94e&cacheSeconds=3600)](https://github.com/sorianojoao/ntz-oracle/releases) [![Versão](https://img.shields.io/github/v/release/sorianojoao/ntz-oracle?style=for-the-badge&label=Vers%C3%A3o&color=2b2622)](https://github.com/sorianojoao/ntz-oracle/releases/latest) ![Gratuito](https://img.shields.io/badge/Gratuito-PolyForm%20NC-2b2622?style=for-the-badge)
 
 [Read in English](README.md) · [**Baixar para Windows**](https://github.com/sorianojoao/ntz-oracle/releases/latest)
 

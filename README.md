@@ -4,7 +4,7 @@
 
 **Free companion for Path of Exile 2.** It tells you if an item is an upgrade, what it sells for and what to do at your level, and it writes a loot filter for *your* build.
 
-[![Downloads](https://img.shields.io/github/downloads/sorianojoao/ntz-oracle/total?style=for-the-badge&label=Downloads&color=d4a94e)](https://github.com/sorianojoao/ntz-oracle/releases) [![Version](https://img.shields.io/github/v/release/sorianojoao/ntz-oracle?style=for-the-badge&label=Version&color=2b2622)](https://github.com/sorianojoao/ntz-oracle/releases/latest) ![Free](https://img.shields.io/badge/Free-PolyForm%20NC-2b2622?style=for-the-badge)
+[![Downloads](https://img.shields.io/github/downloads/sorianojoao/ntz-oracle/total.svg?style=for-the-badge&label=Downloads&color=d4a94e&cacheSeconds=3600)](https://github.com/sorianojoao/ntz-oracle/releases) [![Version](https://img.shields.io/github/v/release/sorianojoao/ntz-oracle?style=for-the-badge&label=Version&color=2b2622)](https://github.com/sorianojoao/ntz-oracle/releases/latest) ![Free](https://img.shields.io/badge/Free-PolyForm%20NC-2b2622?style=for-the-badge)
 
 [Leia em português](README.pt-BR.md) · [**Download for Windows**](https://github.com/sorianojoao/ntz-oracle/releases/latest)
 
