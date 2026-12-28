@@ -590,6 +590,64 @@ Nível do Item: 17''')
             self.assertEqual(R.historico(f, "Um")["bonus"], ["G1_11", "G1_13_1"])
             self.assertEqual(R.historico(f, "Dois")["bonus"], ["G2_4_1"])
 
+    def test_veredito_da_conta(self):
+        from oracle import builds, leitor, motor as M
+        v = M.veredito
+        self.assertEqual(v("manter", 12, 0), "troca")
+        self.assertEqual(v("troca", -20, 1), "manter")
+        self.assertEqual(v("troca", -20, 30), "troca")        # um lado compensa o outro: quem decide é a estimativa
+        self.assertEqual(v("empate", 1, 1), "empate")
+        self.assertEqual(v("bloqueado", 50, 50), "bloqueado") # sem atributo para usar, dano não muda nada
+        self.assertEqual(v("manter", None, 5), "manter")
+        self.assertEqual(M.soltos({"str": 34, "dex": 26, "int": 50}, {"Str": 14, "Dex": 26, "Int": 35}, 7), {"str": 4, "dex": 0, "int": 3})
+
+    def test_item_em_ingles(self):
+        from oracle import leitor
+        for lg in leitor.IDIOMAS:
+            t = leitor.em_ingles(leitor.ler(montar(lg, "Withered Wand", [("# to Level of all Chaos Spell Skills", 2), ("#% increased Spell Damage", 34)])))
+            self.assertIn("34% increased Spell Damage", t, lg)
+            self.assertIn("+2 to Level of all Chaos Spell Skills", t, lg)
+            self.assertIn("\nWithered Wand\n", t, lg)
+
+    def test_dano_real(self):
+        from oracle import builds, leitor, motor as M
+        if not M.existe():
+            self.skipTest("motor/ ausente: python ferramentas/pegar_motor.py")
+        gema = next(i for i, g in builds.dados()["gemas"].items() if g[1] == "Essence Drain")
+        fase = {"asc": "Witch3", "gemas": [(gema, [])]}
+        peca = lambda n, d: leitor.ler(montar("pt", "Withered Wand", [("# to Level of all Chaos Spell Skills", n), ("#% increased Spell Damage", d)]))
+        est = {"perso": {"nivel": 27, "str": 14, "dex": 7, "int": 60}, "ato": 2, "pegas": ["spells18", "spells15"], "bonus": []}
+        m = M.Motor()
+        try:
+            texto, gemas, nivel, r = m.personagem(est, fase, {"principal": peca(1, 20)})
+            self.assertEqual(r["base"]["Spirit"], 30)                                   # bônus do ato 1
+            self.assertEqual((r["nos"], r["gemas"]), (3, [["Essence Drain 8"]]))        # início da classe + 2
+            troca = lambda n, d: M.comparar(m.trocar(texto, gemas, nivel, "principal", peca(n, d)))[0]
+            self.assertAlmostEqual(troca(1, 20), 0, places=3)
+            self.assertGreater(troca(2, 20), 5)
+            a, b, c = (m.trocar(texto, gemas, nivel, "principal", peca(1, d))["novo"]["total"] for d in (0, 200, 400))      # grande: o jogo arredonda o dano, e em nível baixo isso pesa
+            self.assertAlmostEqual(b - a, c - b, delta=0.02 * (b - a))                  # "aumentado" soma em linha reta
+            self.assertLess(M.comparar(m.trocar(texto, gemas, nivel, "principal", None))[0], 0)
+        finally:
+            m.fechar()
+
+    def test_aviso_nao_se_repete(self):
+        import tkinter as tk
+        from unittest import mock
+        from oracle import sobreposicao as O
+        r = tk.Tk(); r.withdraw()
+        try:
+            with mock.patch.object(O, "area_jogo", return_value=(-3000, 0, -1080, 1080)), mock.patch.object(O, "jogo_na_frente", return_value=True):
+                a, x, y = O.Aviso(r, "#000", "#fff", 1), [("Filtro", "#fff", ("Segoe UI", 9))], [("Outro", "#fff", ("Segoe UI", 9))]
+                for l in (x, x, x, y, y, x):
+                    a.mostrar(l)
+                self.assertEqual([l for l, _ in a.fila], [y])      # um na tela, um esperando
+                a._sumir(); a._sumir()
+                self.assertFalse(a.visivel or a.fila)
+                a.mostrar(x); self.assertTrue(a.visivel)           # depois de sumir, pode voltar
+        finally:
+            r.destroy()
+
     def test_janela_do_trade(self):
         from unittest import mock
         from oracle import mercado as M

@@ -18,6 +18,7 @@
 - **Cria seu filtro de itens.** A cor é o valor, e roxo é a sua build. Equipamento de outras builds e únicos baratos ficam escondidos. Você escolhe entre leve, normal e forte.
 - **Avisa quando a troca derruba sua resistência.** Mostra de quanto para quanto, mesmo se o resto do item for melhor.
 - **Pesquisa itens parecidos sem sair do jogo.** Um clique abre a página oficial de trade numa janela por cima do jogo, já com a pesquisa feita. O Oracle não lê nada dela.
+- **Calcula quanto a troca muda no seu dano e na sua vida efetiva**, com o motor de cálculo do Path of Building.
 - **Mostra a qualidade de cada atributo** e quantos prefixos e sufixos ainda cabem no item. Em armas de ataque, compara o dano por segundo.
 - **Lembra os bônus permanentes da campanha** nos seis atos. Os pontos de passiva são marcados sozinhos pelo registro do jogo; os outros, com um clique.
 - **Avisa quando a área não combina com o seu nível** e quando uma pedra-guia (mapa) é perigosa para as suas resistências.
@@ -65,7 +66,8 @@ Foi feito para seguir a [política de ferramentas da GGG](https://www.pathofexil
 
 ## Bom saber
 
-- A nota dos itens é **estimativa**, não dano exato. O DPS de arma de ataque ainda não é calculado.
+- O dano vem do motor do [Path of Building (PoE2)](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) e precisa de uma build em arquivo e das passivas marcadas. Ele supõe as gemas da build no maior nível que você já pode usar e soma todas elas: use a porcentagem para comparar, não como DPS exato. Sem isso, vale a nota, que é **estimativa**.
+- Para rodar pelo código com o cálculo de dano: `python ferramentas/pegar_motor.py` (precisa do git, cerca de 40 MB).
 - Preço é média, não garantia.
 - A leitura da tela foi testada em 1080p. Em 1440p e 4K, só com imagens ampliadas. Em 720p, talvez você precise preencher as resistências.
 - Para mudar a tecla, feche o programa e edite `"tecla"` (F1 a F12) em `%LOCALAPPDATA%\NTZ Oracle\personagem.json`.
@@ -81,6 +83,6 @@ Python 3.11 no Windows, sem pacotes extras: `python ntz_oracle.pyw`. Testes: `py
 
 Copyright © 2026 João Pedro de Carvalho Soriano. Licença [GPL-3.0](LICENSE): pode usar, estudar e mudar; quem distribuir precisa manter o crédito e publicar o código com a mesma licença.
 
-Usa dados do [filtro do NeverSink](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2), do [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2) e do [RePoE](https://github.com/repoe-fork/poe2), todos MIT, veja [licencas](licencas). A build de exemplo segue o [guia de Lollash e GhazzyTV](https://www.poe-vault.com/poe2/witch/infernalist/minion-leveling-build). Nomes e textos do jogo são da Grinding Gear Games.
+Usa dados do [filtro do NeverSink](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2), do [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2) e do [RePoE](https://github.com/repoe-fork/poe2) e calcula o dano com o [Path of Building (PoE2)](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2), todos MIT, veja [licencas](licencas). A build de exemplo segue o [guia de Lollash e GhazzyTV](https://www.poe-vault.com/poe2/witch/infernalist/minion-leveling-build). Nomes e textos do jogo são da Grinding Gear Games.
 
 Não oficial. Sem vínculo com a Grinding Gear Games. *This product isn't affiliated with or endorsed by Grinding Gear Games in any way.*

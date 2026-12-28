@@ -156,7 +156,7 @@ class Aviso:
     LARG = 460
 
     def __init__(self, raiz, fundo, borda, opacidade):
-        self.r, self.fila, self.visivel, self.fim = raiz, [], False, None
+        self.r, self.fila, self.visivel, self.fim, self.atual = raiz, [], False, None, None
         self.j = tk.Toplevel(raiz, bg=borda)
         self.j.withdraw()
         self.j.overrideredirect(True)
@@ -169,6 +169,8 @@ class Aviso:
 
     def mostrar(self, linhas, segundos=14):
         """linhas: [(texto, cor, fonte)]. Espera o jogo estar na frente; um aviso por vez."""
+        if linhas == self.atual or any(linhas == l for l, _ in self.fila):
+            return                               # o mesmo aviso não se empilha
         self.fila.append((linhas, segundos))
         if not self.visivel:
             self._proximo()
@@ -181,6 +183,7 @@ class Aviso:
             self.r.after(800, lambda: self.visivel or self._proximo())
             return
         linhas, seg = self.fila.pop(0)
+        self.atual = linhas
         for w in self.q.winfo_children():
             w.destroy()
         for i, (t, cor, fonte) in enumerate(linhas):
@@ -196,5 +199,5 @@ class Aviso:
 
     def _sumir(self):
         self.j.withdraw()
-        self.visivel = False
+        self.visivel, self.atual = False, None
         self._proximo()

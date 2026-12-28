@@ -112,7 +112,8 @@ def _slots(t):
     return r
 
 
-def _casa(d, linha):
+def _casa(d, linha, cru=False):
+    """(atributo, valor); cru: (atributo, negativo, [números do texto])."""
     nums = [m[0] for m in NUM.finditer(_limpa(linha))]
     melhor = None
     for ref, neg, slots in d["idx"].get(_chave(linha), []):
@@ -128,6 +129,9 @@ def _casa(d, linha):
         cand = (ref, v)
         if melhor is None or (melhor[2] and not neg):
             melhor = (*cand, neg)
+            crus = (ref, bool(neg), [n for s, n in zip(slots, nums) if s == "#"])
+    if cru:
+        return crus if melhor else None
     return melhor[:2] if melhor else None
 
 
@@ -244,6 +248,59 @@ def ler(texto):
             if not unico:
                 it.desconhecidos.append(l)
     return it
+
+
+@lru_cache(None)
+def _modelos():
+    """{(atributo, negativo): texto em inglês do jogo}"""
+    r = {}
+    for texto, ref, neg in carregar("en")["stats"]:
+        r.setdefault((ref, bool(neg)), texto.replace("\u3164", "").strip())
+    return r
+
+
+def em_ingles(it):
+    """O item no texto que o Path of Building entende, com os números originais de cada linha."""
+    d, linhas = carregar(it.idioma), [l.strip() for l in it.texto.replace("\r\n", "\n").split("\n")]
+    s, mods, fixos, k, implicito = d["s"], [], [], 0, False
+    pular = [v.rstrip() for c, v in s.items() if v.rstrip().endswith((":", "："))]
+    ini = next((i for i, l in enumerate(linhas) if SEP.match(l)), 0)
+    qual, nivel = 0, 0
+    for l in linhas:
+        for c in ("QUALITY", "ITEM_LEVEL"):
+            if s.get(c) and l.startswith(s[c].rstrip()):
+                m = re.search(r"\d+", l[len(s[c].rstrip()):])
+                qual, nivel = (int(m[0]), nivel) if m and c == "QUALITY" else (qual, int(m[0]) if m else 0)
+    linhas = linhas[ini:]
+    while k < len(linhas):
+        l = linhas[k]
+        k += 1
+        if l.startswith("{"):
+            implicito = bool(s.get("IMPLICIT_MODIFIER")) and s["IMPLICIT_MODIFIER"].casefold() in l.casefold()
+            continue
+        if not l or SEP.match(l) or l[0] in "(（" or any(l.startswith(p) for p in pular):
+            continue
+        for n in (1, 2, 3):
+            bloco = FAIXA.sub("", "\n".join([l] + linhas[k: k + n - 1]))
+            marca = re.search(r"\((implicit|rune|enchant)\)\s*$", bloco)
+            curto = re.sub(r"\s*[(（][^()（）]*[)）]\s*$", "", bloco)
+            for x in dict.fromkeys((bloco, curto)):
+                r = _casa(d, x, True)
+                if r:
+                    break
+            if r:
+                ref, neg, nums = r
+                nums = iter([f"{abs(_num(v)):g}" if neg else f"{_num(v):g}" for v in nums])
+                texto = re.sub(r"([+\-]?)#", lambda m: (lambda v: ("+" if m[1] == "+" and v[0] != "-" else "") + v)(next(nums, "1")),
+                               _modelos().get((ref, neg)) or _modelos().get((ref, False)) or ref)
+                texto = re.sub(r"(?m)^(\d[\d.]*%?) to (?!\d)", r"+\1 to ", texto)       # o motor só entende "+19 to maximum Mana"
+                (fixos if implicito or marca and marca[1] == "implicit" else mods).append(texto)
+                k += n - 1
+                break
+    rar = "UNIQUE" if it.unico else {"raro": "RARE", "magico": "MAGIC"}.get(it.raridade, "RARE" if mods else "NORMAL")
+    cab = [f"Rarity: {rar}"] + ([it.base] if rar in ("MAGIC", "NORMAL") else [it.unico or "NTZ", it.base])
+    return "\n".join(cab + [f"Item Level: {nivel or 1}", f"Quality: {qual}", f"LevelReq: {it.nivel}", f"Implicits: {len(fixos)}"]
+                     + "\n".join(fixos + mods).split("\n") + (["Corrupted"] if it.corrompido else [])).replace("\n\n", "\n")
 
 
 def ler_negociavel(texto):

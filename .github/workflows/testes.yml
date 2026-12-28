@@ -9,4 +9,5 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with: { python-version: "3.11" }
+      - run: python -X utf8 ferramentas/pegar_motor.py
       - run: python -X utf8 testes/teste_oracle.py

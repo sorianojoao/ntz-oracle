@@ -9,7 +9,7 @@ import tkinter as tk
 import webbrowser
 
 from . import avaliador as av
-from . import baixar, builds, campanha, filtro, guia, leitor, mapas, passos, registro, tela
+from . import baixar, builds, campanha, filtro, guia, leitor, mapas, motor, passos, registro, tela
 from .mercado import Mercado
 from .pastas import DADOS, RAIZ, REPO, VERSAO, idioma_do_windows
 from .sobreposicao import Aviso, Botaozinho, Sobreposicao, area_jogo, jogo_na_frente
@@ -56,6 +56,8 @@ T = {
   "g_culpa": "{n} ({s}) tira {v} de resistência. Trocar já melhora.", "de": "a", "e": " e ",
   "d_usar": "Equipou? Ctrl+C de novo salva como sua.", "desfazer": "Desfazer", "ja_uso": "Esta já é a peça que você usa em {slot}.",
   "sem_antiga": "Não havia peça salva neste lugar: confira os números em Personagem.",
+  "a_mais": "Mais", "a_pass": "PRÓXIMA PASSIVA", "a_rumo": "Depois siga até ★ {n} (em {q} pontos)", "a_todas": "ver todas", "a_bonus": "BÔNUS PARA SEMPRE",
+  "a_faltam": "faltam {n}", "a_gema": "Use gema nível {g} nas principais", "a_prox": "A de nível {g} libera no seu nível {n}.",
   "agora": "Agora", "guia": "Equipamento", "cad": "Cadastrar peças", "cad_fim": "Terminar cadastro", "orcamento": "Gastar até (Exalted)",
   "g_fraco": "PONTO FRACO", "g_res": "{e}: {v}%  (meta agora: {m}%)", "g_ok": "Resistências na meta para o seu nível.",
   "g_neg": "Abaixo de zero você toma dano a mais desse tipo.",
@@ -94,7 +96,9 @@ T = {
   "l_falta": "Não consegui ler: {c}. Confira em Personagem.", "l_nao": "Não achei a tela de personagem", "l_nao_d": "Abra ela no jogo (C) e aperte {k} de novo.",
   "l_sem": "O Windows está sem o leitor de texto. Preencha em Personagem.", "l_pecas": "Falta só o equipamento: abra o painel, Cadastrar peças, e dê Ctrl+C em cada uma.",
   "m_robo": "Se o site pedir para confirmar que você é humano, marque a caixinha. Depois ele lembra de você.",
-  "r_parecidos": "Ver quanto pedem por parecidos", "p_log": "Passivas marcadas pelo registro do jogo.",
+  "r_parecidos": "Ver quanto pedem por parecidos",
+  "m_contando": "Calculando o dano real...", "m_igual": "igual", "m_dano": "Dano da build: {v}", "m_vida": "Vida efetiva: {v}",
+  "m_fora": "Parte deste item não entrou na conta.", "m_mudou": "A conta do dano mudou o veredito da estimativa.", "p_log": "Passivas marcadas pelo registro do jogo.",
   "f_erro": "Não consegui atualizar agora.\nO filtro anterior continua valendo.\n({e})",
   "cada": "Cada um", "total": "Total ({q})", "sem_preco": "Sem preço conhecido.", "pouco": "Pouca gente negocia: preço incerto.",
   "fonte": "{f}, {d}. Preço médio, não garantido.", "ajuda": "Melhora", "piora": "Piora", "remover": "✕",
@@ -137,6 +141,8 @@ T = {
   "g_culpa": "{n} ({s}) takes away {v} resistance. Replacing it already helps.", "de": "to", "e": " and ",
   "d_usar": "Equipped it? Ctrl+C again saves it as yours.", "desfazer": "Undo", "ja_uso": "This is already what you wear in {slot}.",
   "sem_antiga": "No piece was saved in this slot: check the numbers in Character.",
+  "a_mais": "More", "a_pass": "NEXT PASSIVE", "a_rumo": "Then head for ★ {n} (in {q} points)", "a_todas": "see all", "a_bonus": "PERMANENT BONUS",
+  "a_faltam": "{n} left", "a_gema": "Use level {g} gems on your main skills", "a_prox": "Level {g} unlocks at your level {n}.",
   "agora": "Now", "guia": "Gear", "cad": "Add my gear", "cad_fim": "Finish adding", "orcamento": "Spend up to (Exalted)",
   "g_fraco": "WEAK SPOT", "g_res": "{e}: {v}%  (goal for now: {m}%)", "g_ok": "Resistances are on target for your level.",
   "g_neg": "Below zero you take extra damage of that type.",
@@ -175,7 +181,9 @@ T = {
   "l_falta": "Could not read: {c}. Check it in Character.", "l_nao": "Character screen not found", "l_nao_d": "Open it in game (C) and press {k} again.",
   "l_sem": "Windows has no text reader installed. Fill it in Character.", "l_pecas": "Only gear is left: open the panel, Add my gear, and press Ctrl+C on each piece.",
   "m_robo": "If the site asks you to confirm you are human, tick the box. It will remember you.",
-  "r_parecidos": "See prices of similar items", "p_log": "Passives marked from the game's log.",
+  "r_parecidos": "See prices of similar items",
+  "m_contando": "Working out real damage...", "m_igual": "same", "m_dano": "Build damage: {v}", "m_vida": "Effective life: {v}",
+  "m_fora": "Part of this item is not in the calculation.", "m_mudou": "The damage calculation overruled the estimate.", "p_log": "Passives marked from the game's log.",
   "f_erro": "Could not update right now.\nThe previous filter still works.\n({e})",
   "cada": "Each", "total": "Total ({q})", "sem_preco": "No known price.", "pouco": "Rarely traded: uncertain price.",
   "fonte": "{f}, {d}. Average price, not guaranteed.", "ajuda": "Improves", "piora": "Weakens", "remover": "✕",
@@ -231,7 +239,7 @@ class App:
         self.est = self.ler_estado()
         self.carregar_build()
         self.item, self.seq, self.pronto, self.sobre = None, None, False, False
-        self.recado, self.tela = "", ""
+        self.recado, self._tela = "", ""
         raiz.title("NTZ Oracle")
         raiz.withdraw()
         raiz.configure(bg=BG, highlightbackground=OURO, highlightthickness=1)
@@ -242,11 +250,13 @@ class App:
         self.sob = Sobreposicao(raiz, BG, OURO, op)
         self.aviso = Aviso(raiz, BG, OURO, op)
         self.mercado = Mercado()
+        self.motor, self.reais, self.fim_real, self.pedindo = motor.Motor(), {}, None, None
+        raiz.bind("<Destroy>", lambda e: e.widget is raiz and self.motor.fechar(), add="+")
         raiz.bind("<Destroy>", lambda e: e.widget is raiz and self.mercado.fechar(), add="+")
         self.log, self.avisados, self.nivel_area = None, set(), 0
         self.pilula = Botaozinho(raiz, BG, OURO, self.alternar)
         self.aberto, self.jogo_visto, self.vivo = False, False, True
-        self.baixando, self.fim_filtro, self.refiltrar = False, None, False
+        self.baixando, self.fim_filtro, self.refiltrar, self.trocou_sozinho = False, None, False, False
         self.guia_b, self.fim_guia = None, None
         self.copia = ("", 0.0)                   # último item copiado e quando: repetir = "estou usando"
         self.antes, self.versao_nova, self.fim_versao = None, "", ""
@@ -312,36 +322,26 @@ class App:
             if w not in (self.sob.j, self.pilula.j, self.aviso.j):
                 w.destroy()
         topo = tk.Frame(self.r, bg=BG)
-        topo.pack(fill="x", padx=12, pady=(10, 4))
+        topo.pack(fill="x", padx=12, pady=(10, 6))
         titulo = tk.Label(topo, text="NTZ ORACLE", bg=BG, fg=OURO, font=("Georgia", 12, "bold"), cursor="fleur")
         titulo.pack(side="left")
         titulo.bind("<Button-1>", lambda e: setattr(self, "pega", (e.x_root - self.r.winfo_x(), e.y_root - self.r.winfo_y())))
         titulo.bind("<B1-Motion>", lambda e: self.r.geometry(f"+{e.x_root - self.pega[0]}+{e.y_root - self.pega[1]}"))
-        self.botao(topo, "✕", self.fechar_painel).pack(side="right", padx=(6, 0))
-        self.botao(topo, self.t["perso"], self.janela_perso).pack(side="right")
-        self.botao(topo, self.t["hab"], self.janela_hab).pack(side="right", padx=(6, 0))
-        self.botao(topo, "EN" if self.est["ui"] == "pt" else "PT", self.trocar_ui).pack(side="right", padx=6)
-        self.botao(self.r, self.t["b_trocar"].format(n=(lambda n: n if len(n) < 43 else n[:41].rstrip() + "…")(self.perfil["nome"][self.est["ui"]])), self.mostrar_builds, BG, OURO).pack(
-            anchor="w", padx=4)
-        tk.Label(self.r, text=self.t["rodape"], bg=BG, fg=DIM, font=("Segoe UI", 7)).pack(side="bottom", pady=4)
+        self.botao(topo, "✕", self.fechar_painel, BG, DIM).pack(side="right")
+        barra = tk.Frame(self.r, bg=BG)
+        barra.pack(fill="x", padx=12)
+        self.abas = {}
+        for nome, cmd in (("agora", self.mostrar_agora), ("guia", self.mostrar_guia), ("campanha", self.mostrar_campanha),
+                          ("precos", self.mostrar_precos), ("mais", self.mostrar_mais)):
+            b = self.botao(barra, self.t[{"campanha": "camp", "precos": "e_precos", "mais": "a_mais"}.get(nome, nome)], cmd, BG, DIM)
+            b.configure(padx=4)
+            b.pack(side="left", expand=True, fill="x")
+            self.abas[nome] = b
+        self.pintar_abas()
+        tk.Label(self.r, text=self.t["rodape"].split("\n")[0], bg=BG, fg=DIM, font=("Segoe UI", 7)).pack(side="bottom", pady=4)
         if self.versao_nova:
             self.botao(self.r, self.t["v_nova"].format(v=self.versao_nova), lambda: webbrowser.open(f"https://github.com/{REPO}/releases/latest"),
                        BG, VERDE).pack(side="bottom")
-        self.botao(self.r, self.t["sair"], self.r.destroy, BG, DIM).pack(side="bottom")
-        fl = tk.Frame(self.r, bg=BG)
-        fl.pack(side="bottom", fill="x", padx=12, pady=(2, 4))
-        self.botao(fl, self.t["filtro"], self.atualizar_filtro).pack(side="left", expand=True, fill="x", padx=(0, 2))
-        self.botao(fl, self.t["forca"][self.est["forca"]], self.trocar_forca, CARD, OURO).pack(side="left", fill="x", padx=(2, 0))
-        linha = tk.Frame(self.r, bg=BG)
-        linha.pack(side="bottom", fill="x", padx=12, pady=(2, 0))
-        self.botao(linha, self.t["agora"], self.mostrar_agora, OURO, BG).pack(side="left", expand=True, fill="x", padx=(0, 2))
-        self.botao(linha, self.t["guia"], self.mostrar_guia, OURO, BG).pack(side="left", expand=True, fill="x", padx=2)
-        self.b_cad = self.botao(linha, self.t["cad"], self.alternar_cadastro)
-        self.b_cad.pack(side="left", expand=True, fill="x", padx=(2, 0))
-        l2 = tk.Frame(self.r, bg=BG)
-        l2.pack(side="bottom", fill="x", padx=12, pady=(2, 0))
-        self.botao(l2, self.t["camp"], self.mostrar_campanha).pack(side="left", expand=True, fill="x", padx=(0, 2))
-        self.botao(l2, self.t["e_precos"], self.mostrar_precos).pack(side="left", expand=True, fill="x", padx=(2, 0))
         self.acoes = tk.Frame(self.r, bg=BG)
         self.acoes.pack(side="bottom", fill="x", padx=12, pady=4)
         self.txt = tk.Text(self.r, bg=CARD, fg=FG, bd=0, padx=14, pady=12, wrap="word", font=("Segoe UI", 10),
@@ -350,9 +350,79 @@ class App:
         for w in (self.txt, self.sob.txt):
             self.estilos(w)
 
+    @property
+    def tela(self):
+        return self._tela
+
+    @tela.setter
+    def tela(self, nome):
+        self._tela = nome
+        self.pintar_abas()
+
+    def pintar_abas(self):
+        """A aba aberta fica dourada; telas de dentro (gemas, passivas) contam como a aba de onde vieram."""
+        atual = {"passivas": "agora", "gemas": "agora", "marcar": "agora", "forca": "mais", "builds": "mais"}.get(self._tela, self._tela)
+        for nome, b in getattr(self, "abas", {}).items():
+            if b.winfo_exists():
+                b.configure(bg=OURO if nome == atual else BG, fg=BG if nome == atual else DIM)
+
+    def cartao(self, w, rotulo, titulo, detalhe="", feito=None, ver=None, cor=OURO):
+        """Uma coisa só, fácil de bater o olho. feito e ver: (texto, ação)."""
+        q = tk.Frame(w, bg=BG, highlightbackground="#3a3128", highlightthickness=1)
+        tk.Frame(q, bg=cor, width=3).pack(side="left", fill="y")
+        c = tk.Frame(q, bg=BG)
+        c.pack(side="left", fill="both", expand=True, padx=10, pady=8)
+        alto = tk.Frame(c, bg=BG)
+        alto.pack(fill="x")
+        tk.Label(alto, text=rotulo, bg=BG, fg=DIM, font=("Segoe UI", 8, "bold")).pack(side="left")
+        if ver:
+            b = self.botao(alto, ver[0] + " ›", ver[1], BG, DIM)
+            b.configure(padx=2, pady=0, font=("Segoe UI", 8))
+            b.pack(side="right")
+        tk.Label(c, text=titulo, bg=BG, fg=FG, font=("Segoe UI", 12, "bold"), wraplength=340, justify="left", anchor="w").pack(fill="x", pady=(2, 0))
+        if detalhe:
+            tk.Label(c, text=detalhe, bg=BG, fg=DIM, font=("Segoe UI", 9), wraplength=340, justify="left", anchor="w").pack(fill="x")
+        if feito:
+            self.botao(c, feito[0], feito[1], CARD, VERDE).pack(anchor="w", pady=(6, 0))
+        w.insert("end", "\n")
+        w.window_create("end", window=q, pady=4, stretch=True)
+        q.update_idletasks()
+        q.configure(width=374, height=q.winfo_reqheight())
+        q.pack_propagate(False)
+        roda = lambda e: w.yview_scroll(-e.delta // 120 * 2, "units")
+        for x in (q, c, alto, *c.winfo_children(), *alto.winfo_children()):
+            x.bind("<MouseWheel>", roda)
+
+    def mostrar_mais(self):
+        """O que se usa de vez em quando mora aqui, para não disputar espaço com o jogo."""
+        t = self.t
+        w = self.abrir_tela("mais", t["a_mais"].upper())
+        for texto, cmd, cor in ((t["b_trocar"].format(n=self.perfil["nome"][self.est["ui"]][:40]).replace("  ▾", ""), self.mostrar_builds, OURO),
+                                (t["cad"], self.alternar_cadastro, FG), (t["perso"], self.janela_perso, FG), (t["hab"], self.janela_hab, FG),
+                                (t["filtro"], self.atualizar_filtro, FG), (t["forca"][self.est["forca"]], self.trocar_forca, FG),
+                                ("English" if self.est["ui"] == "pt" else "Português", self.trocar_ui, FG), (t["sair"], self.r.destroy, DIM)):
+            q = tk.Frame(w, bg=CARD, width=374, height=36)
+            q.pack_propagate(False)
+            b = self.botao(q, texto, cmd, BG, cor)
+            b.configure(anchor="w", font=("Segoe UI", 10))
+            b.pack(fill="both", expand=True)
+            w.insert("end", "\n")
+            w.window_create("end", window=q, pady=2)
+        w.configure(state="disabled")
+
+    def mostrar_passivas(self):
+        w = self.abrir_tela("passivas", self.t["a_pass"])
+        self.linhas_passivas(w)
+        w.configure(state="disabled")
+
+    def mostrar_gemas(self):
+        w = self.abrir_tela("gemas", self.t["p_gema"])
+        self.linhas_gemas(w)
+        w.configure(state="disabled")
+
     def estilos(self, w):
         for nome, cor, f in (("nome", OURO, ("Georgia", 12, "bold")), ("dim", DIM, ("Segoe UI", 9)),
-                             ("mais", VERDE, None), ("perigo", VERM, ("Segoe UI", 11, "bold")), ("menos", VERM, None), ("aviso", AMAR, ("Segoe UI", 10, "bold")),
+                             ("mais", VERDE, None), ("real_mais", VERDE, ("Segoe UI", 12, "bold")), ("real_menos", VERM, ("Segoe UI", 12, "bold")), ("perigo", VERM, ("Segoe UI", 11, "bold")), ("menos", VERM, None), ("aviso", AMAR, ("Segoe UI", 10, "bold")),
                              ("sec", FG, ("Segoe UI", 10, "bold")), ("peca", OURO, ("Segoe UI", 10, "bold"))):
             w.tag_configure(nome, foreground=cor, **({"font": f} if f else {}))
 
@@ -382,7 +452,7 @@ class App:
 
     def abrir_painel(self):
         e, t, d, b = area_jogo() or (0, 0, self.r.winfo_screenwidth(), self.r.winfo_screenheight())
-        self.r.geometry(f"430x680+{e + 60}+{max(t, t + (b - t - 680) // 2)}")
+        self.r.geometry(f"430x600+{e + 60}+{max(t, t + (b - t - 600) // 2)}")
         self.aberto = True
         self.r.deiconify()
         self.r.lift()
@@ -422,8 +492,9 @@ class App:
                 self.mostrar_texto(self.t[chave].format(e=erro))
                 if chave == "f_ok":
                     self.botao(self.acoes, self.t["f_copiar"], self.copiar_comando).pack(fill="x")
-            if mudou and area:                   # o jogo segue com o filtro antigo na memória até recarregar
-                self.aviso.mostrar([(self.t["f_mudou"], OURO, ("Georgia", 14, "bold")), (self.t["f_mudou_d"], FG, ("Segoe UI", 11))])
+            if mudou and area and self.trocou_sozinho:     # no resto dos casos o painel já diz; por cima do jogo só atrapalha
+                self.trocou_sozinho = False
+                self.aviso.mostrar([(self.t["f_mudou"], OURO, ("Georgia", 14, "bold")), (self.t["f_mudou_d"], FG, ("Segoe UI", 11))], 5)
             if self.refiltrar:                   # trocaram de build no meio do download
                 self.refiltrar = False
                 self.atualizar_filtro(avisar=False)
@@ -589,6 +660,8 @@ class App:
     # --- área de transferência: só lê quando muda e ignora tudo que não for item do jogo
     def vigiar(self):
         try:
+            if self.fim_real:
+                self.receber_real()
             if self.pronto:
                 seq = ctypes.windll.user32.GetClipboardSequenceNumber() if sys.platform == "win32" else None
                 novo = seq is None or seq != self.seq
@@ -759,7 +832,7 @@ class App:
     def pegar(self, ids):
         self.est["pegas"] = sorted({*(self.est.get("pegas") or []), *ids})
         self.gravar()
-        self.mostrar_agora()
+        self.mostrar_passivas() if self.tela == "passivas" else self.mostrar_agora()
 
     def botinho(self, w, texto, cmd, cor=VERDE):
         w.window_create("end", window=tk.Button(w, text=texto, command=cmd, bg=BG, fg=cor, relief="flat", bd=0, padx=6,
@@ -997,6 +1070,7 @@ class App:
                     antes = self.fase
                     self.carregar_build()        # outra fase da build: gemas, passivas e armas podem mudar
                     if not primeira and not self.nossa and antes and self.fase["arq"] != antes["arq"]:
+                        self.trocou_sozinho = True
                         self.atualizar_filtro(avisar=False)
                     mudou = True
                 if not primeira:
@@ -1056,42 +1130,31 @@ class App:
         self.escrever([(t["p_onde"].format(n=n, a=ato), "nome")] + ([(self.recado, "mais")] if self.recado else []))
         self.recado = ""
         w.configure(state="normal")
-        if self.nossa:
-            w.insert("end", "\n\n" + t["p_fazer"], "sec")
         lista = passos.agora(self.passos["passos"], n, ato, self.est.get("feitos", []))
-        for p in lista:
-            w.insert("end", "\n" + p[ui][0] + "  ", "peca")
-            w.window_create("end", window=tk.Button(
-                w, text=t["p_feito"], command=lambda i=p["id"]: self.marcar_feito(i), bg=BG, fg=VERDE, relief="flat", bd=0, padx=6,
-                font=("Segoe UI", 8, "bold"), cursor="hand2", activebackground=VERDE, activeforeground=BG))
-            w.insert("end", "\n" + p[ui][1], "dim")
-        if self.nossa and not lista:
-            w.insert("end", "\n" + t["p_nada"], "mais")
+        for p in lista[:2]:
+            self.cartao(w, t["p_fazer"], p[ui][0], p[ui][1], (t["p_feito"], lambda i=p["id"]: self.marcar_feito(i)), cor=VERDE)
+        if self.fase and (faltam := self.proximas(False)):
+            i, nome, grande = faltam[0]
+            igual = next((k for k, x in enumerate(faltam) if x[1] != nome), len(faltam))
+            rumo = next((k for k, x in enumerate(faltam, 1) if x[2]), 0)
+            self.cartao(w, t["a_pass"], nome + (f"  ×{igual}" if igual > 1 else ""),
+                        t["a_rumo"].format(n=faltam[rumo - 1][1], q=rumo) if rumo > 1 else "", (t["b_peguei"], lambda: self.pegar([i])),
+                        (t["a_todas"], self.mostrar_passivas))
         falta = campanha.pendentes(ato, self.est.get("bonus", []))
         if falta:
-            w.insert("end", "\n\n" + t["c_bonus"], "sec")
-            for b in falta[:3]:
-                self.linha_bonus(w, b)
-            if len(falta) > 3:
-                w.insert("end", "\n" + t["c_mais"].format(n=len(falta) - 3), "dim")
-        self.linhas_passivas(w)
-        if not self.nossa:
-            self.linhas_gemas(w)
-        w.insert("end", "\n\n" + t["p_gema"], "sec")
-        g = passos.gema_atual(n)
+            b, k = falta[0], ui != "pt"
+            self.cartao(w, t["a_bonus"], b[4][k], f"{b[2][k]}: {b[3][k][0].lower() + b[3][k][1:]}", (t["c_tenho"], lambda: self.marcar_bonus(b[0])),
+                        (t["a_faltam"].format(n=len(falta)), self.mostrar_campanha), "#6fa8dc")
+        g, px = passos.gema_atual(n), passos.proxima_gema(n)
         if g:
-            w.insert("end", "\n" + t["p_gema_pode" if self.nossa else "p_princ"].format(g=g), "mais")
-            if self.nossa and perso["int"] < passos.GEMA[g][1]:
-                w.insert("end", "\n" + self.linha_int(passos.GEMA[g][1])[0], "menos")
-        px = passos.proxima_gema(n)
-        if px and self.nossa:
-            txt, cor = self.linha_int(px[2])
-            w.insert("end", "\n" + t["p_prox"].format(g=px[0], n=px[1], i=px[2]), "")
-            w.insert("end", "\n" + txt, "mais" if cor == VERDE else "menos")
+            falta_int = self.nossa and perso["int"] < passos.GEMA[g][1]
+            self.cartao(w, t["p_gema"], t["a_gema"].format(g=g),
+                        self.linha_int(passos.GEMA[g][1])[0] if falta_int else t["a_prox"].format(g=px[0], n=px[1]) if px else "",
+                        ver=(t["a_todas"], self.mostrar_gemas) if self.fase else None, cor="#b48ad6")
         if self.passos["rotacao"]:
-            w.insert("end", "\n\n" + t["p_rot"], "sec")
-            w.insert("end", "\n" + self.passos["rotacao"][ui], "")
-        w.insert("end", "\n\n" + t["p_auto" if self.log else "p_sem"], "dim")
+            self.cartao(w, t["p_rot"], self.passos["rotacao"][ui], cor=DIM)
+        if not self.log:
+            w.insert("end", "\n" + t["p_sem"], "dim")
         w.configure(state="disabled")
 
     # --- campanha: bônus que valem para sempre
@@ -1266,12 +1329,10 @@ class App:
             self.mostrar_guia()
             return
         self.cadastro, self.item = [], None
-        self.b_cad.configure(text=self.t["cad_fim"])
         self.progresso()
 
     def parar_cadastro(self):
         self.cadastro = None
-        self.b_cad.configure(text=self.t["cad"])
 
     def progresso(self, recado="", tag="mais"):
         t, ui = self.t, self.est["ui"]
@@ -1279,6 +1340,7 @@ class App:
         falta = [SL[ui][s] for s in av.SLOTS if s not in eq]
         fim = (t["c_faltam"] + ", ".join(falta), "dim") if falta else (t["c_tudo"], "mais")
         self.mostrar_texto(t["c_ini"])
+        self.botao(self.acoes, t["cad_fim"], self.alternar_cadastro).pack(fill="x")
         self.escrever([(t["c_ini"], "dim"), ("", "dim")] + ([(recado, tag)] if recado else []) + [fim])
         if recado and self.sobre:
             for x in self.sob.acoes.winfo_children():
@@ -1345,10 +1407,78 @@ class App:
                 pass
         return r
 
-    def mostrar_item(self, recado=""):
+    def chave_real(self, slot):
+        """Muda junto com tudo que entra na conta: outro item, outra peça, outra passiva, outro nível."""
+        e = self.est
+        return json.dumps([self.item.texto, slot, e["perso"], e["itens"], e["pegas"], e.get("bonus"), e.get("ato"), (self.fase or {}).get("grupo"),
+                           (self.fase or {}).get("ato")], sort_keys=True)
+
+    def dano_real(self, res):
+        """Resposta do Path of Building para esta troca, "contando" enquanto calcula, ou None quando não dá para calcular."""
+        if not (self.fase and self.fase["gemas"] and self.est.get("pegas") and self.est["perso"].get("nivel") and motor.existe()):
+            return None
+        if res.veredito not in ("troca", "empate", "manter", "bloqueado") or res.slot not in motor.SLOT:
+            return None
+        k = self.chave_real(res.slot)
+        if k in self.reais:
+            return self.reais[k]
+        if self.pedindo != k:
+            self.pedindo = k
+            est, fase, item, itens, slot = json.loads(json.dumps(self.est)), self.fase, self.item, self.equipados(), res.slot
+
+            def trabalho():
+                try:
+                    texto, gemas, nivel, _ = self.motor.personagem(est, fase, itens)
+                    r = self.motor.trocar(texto, gemas, nivel, slot, item)
+                    d, v, habs = motor.comparar(r)
+                    r = {"dano": d, "vida": v, "habs": habs, "fora": r["nao_entendi"]} if d is not None else None
+                except (motor.ErroMotor, OSError, ValueError, KeyError):
+                    r = None                     # sem conta, a estimativa continua valendo
+                self.fim_real = (k, r)
+            threading.Thread(target=trabalho, daemon=True).start()
+        return "contando"
+
+    def receber_real(self):
+        (k, r), self.fim_real = self.fim_real, None
+        if len(self.reais) > 200:
+            self.reais.clear()
+        self.reais[k] = r
+        if k != self.pedindo:
+            return                               # já é outro item na tela
+        self.pedindo = None
+        if self.item:
+            self.mostrar_item(self.recado_item, chegou=True)
+
+    def linhas_reais(self, real):
+        t, ui = self.t, self.est["ui"]
+        if real == "contando":
+            return [(t["m_contando"], "dim")]
+        cor = lambda v: "mais" if v >= 0.5 else "menos" if v <= -0.5 else "dim"
+        grande = lambda v: {"mais": "real_mais", "menos": "real_menos"}.get(cor(v), "sec")
+        num = lambda v: f"{v:+.0f}%" if abs(v) >= 0.5 else t["m_igual"]
+        p = [(t["m_dano"].format(v=num(real["dano"])), grande(real["dano"]))]
+        if real["vida"] is not None:
+            p.append((t["m_vida"].format(v=num(real["vida"])), grande(real["vida"])))
+        en = {self.nome_gema_en(i): builds.nome_gema(i, ui) for i, _ in self.fase["gemas"]}
+        muda = [(en[n], v) for n, v in real["habs"] if n in en and abs(v) >= 0.5]
+        if len({round(v) for _, v in muda}) > 1:                   # se tudo muda igual, a linha do total já diz
+            p += [(f"   {n}: {v:+.0f}%", cor(v)) for n, v in muda[:4]]
+        if real["fora"]:
+            p.append((t["m_fora"], "dim"))
+        return p
+
+    @staticmethod
+    def nome_gema_en(i):
+        return builds.nome_gema(i, "en")
+
+    def mostrar_item(self, recado="", chegou=False):
+        self.recado_item, self.tela = recado, "item"
         it, t, ui = self.item, self.t, self.est["ui"]
         eq = self.equipados()
         res = av.avaliar(it, eq, self.est["perso"], self.perfil, self.est.get("habilidades"))
+        real, estimado = self.dano_real(res), res.veredito
+        if isinstance(real, dict):
+            res.veredito = motor.veredito(res.veredito, real["dano"], real["vida"])
         for w in (self.txt, self.sob.txt):
             w.tag_configure("ver", foreground=COR[res.veredito], font=("Segoe UI", 17, "bold"))
         p, cai = [(t[res.veredito], "ver")], []
@@ -1381,11 +1511,16 @@ class App:
             p.append((t["comp"].format(n=eq[res.slot].nome), "dim"))
             if self.perfil.get("arma_ataque") and res.slot == "principal" and not res.dps:
                 p.append((t["b_arma"], "aviso"))
-            p.append((t["pontos"].format(v=res.diferenca), "sec"))
+            if real:
+                p += self.linhas_reais(real)
+            if not isinstance(real, dict):
+                p.append((t["pontos"].format(v=res.diferenca), "sec"))
+            elif res.veredito != estimado:
+                p.append((t["m_mudou"], "aviso"))
             nomes = lambda ks: ", ".join(self.perfil["habilidades"][k]["nome"][ui] for k in ks)
-            if res.ajuda:
+            if res.ajuda and not isinstance(real, dict):       # com a conta feita, ela é que diz o que melhora
                 p.append((t["ajuda"] + ": " + nomes(res.ajuda), "mais"))
-            if res.piora:
+            if res.piora and not isinstance(real, dict):
                 p.append((t["piora"] + ": " + nomes(res.piora), "menos"))
             if res.espirito:
                 p.append((t["esp"].format(v=self.est["perso"]["espirito"] + res.espirito), "aviso"))
@@ -1410,10 +1545,10 @@ class App:
             p.append(("\n" + t["d_usar"], "aviso"))
         self.escrever(p)
         self.botoes_uso(self.acoes)
-        if self.sobre:
+        if self.sobre and not (chegou and not self.sob.visivel):      # a conta chegou depois de o jogador fechar: não reabre
             self.escrever(p, self.sob.txt)
             self.botoes_uso(self.sob.acoes)
-            self.sob.mostrar(manter_lugar=bool(recado) and self.sob.visivel)
+            self.sob.mostrar(manter_lugar=(bool(recado) or chegou) and self.sob.visivel)
 
     def botoes_uso(self, pai):
         for w in pai.winfo_children():
@@ -1435,6 +1570,7 @@ class App:
         if self.slot_salvo():
             self.mostrar_item(t["ja_uso"].format(slot=SL[ui][self.slot_salvo()]))
             return
+        self.pedindo = None                      # a tela agora é a de "salvo"; conta atrasada não passa por cima
         antigo, velho = self.equipados().get(slot), self.est["perso"]
         self.antes = json.loads(json.dumps({"itens": self.est["itens"], "perso": velho}))
         self.est["perso"] = novo = av.trocar_peca(velho, antigo, self.item)
@@ -1563,6 +1699,15 @@ def autoteste(saida, imagem=None):
     """Confere o programa pronto sem abrir janela: dados, idiomas, janela do Tk e, com uma imagem, o leitor de texto."""
     r = {"versao": VERSAO, "idiomas": [len(leitor.carregar(lg)["bases"]) for lg in leitor.IDIOMAS], "passivas": len(builds.dados()["passivas"]),
          "guias": len(builds.catalogo()), "roteiro": tela.ROTEIRO.exists(), "tk": tk.Tcl().eval("info patchlevel")}
+    if motor.existe():                           # o cálculo de dano roda dentro do programa pronto?
+        m = motor.Motor()
+        try:
+            gema = next(i for i, g in builds.dados()["gemas"].items() if g[1] == "Essence Drain")
+            r["dano"] = m.personagem({"perso": {"nivel": 27}, "ato": 1}, {"asc": "Witch3", "gemas": [(gema, [])]}, {})[3]["base"]["total"]
+        except motor.ErroMotor as e:
+            r["dano_erro"] = str(e)[:300]
+        finally:
+            m.fechar()
     if imagem:
         r["tela"] = tela.ler_imagem(imagem, 1080)
     with open(saida, "w", encoding="utf8") as f:

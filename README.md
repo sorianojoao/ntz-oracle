@@ -18,6 +18,7 @@
 - **Writes your loot filter.** Colour means value, purple means your build. Gear for other builds and cheap uniques stay hidden. You choose light, normal or strict.
 - **Warns when a swap costs you resistance.** It shows from how much to how much, even if the rest of the item is better.
 - **Searches similar items without leaving the game.** One click opens the official trade page in a window over the game, with the search already filled in. Oracle reads nothing from it.
+- **Works out how a swap changes your damage and effective life**, using the Path of Building calculation engine.
 - **Shows the tier of each modifier** and how many prefixes and suffixes still fit. For attack weapons, it compares damage per second.
 - **Reminds you of the permanent campaign bonuses** in all six acts. Passive points are ticked from the game log; the others take one click.
 - **Warns when an area does not fit your level** and when a waystone is dangerous for your resistances.
@@ -65,7 +66,8 @@ It was written to follow GGG's [third-party policy](https://www.pathofexile.com/
 
 ## Good to know
 
-- Item scores are **estimates**, not exact damage. Attack-weapon DPS is not calculated yet.
+- Damage comes from the [Path of Building (PoE2)](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) engine and needs a build file and your passives marked. It assumes the gems of the build at the highest level you can use and adds them all up: use the percentage to compare, not as exact DPS. Without it you get the score, which is an **estimate**.
+- To run from source with damage: `python ferramentas/pegar_motor.py` (needs git, about 40 MB).
 - Prices are averages, not a promise.
 - Reading the character screen was tested at 1080p. For 1440p and 4K it was checked with scaled images only. At 720p, resistances may need to be filled in by hand.
 - To change the key, close the program and edit `"tecla"` (F1 to F12) in `%LOCALAPPDATA%\NTZ Oracle\personagem.json`.
@@ -81,6 +83,6 @@ Python 3.11 on Windows, no packages needed: `python ntz_oracle.pyw`. Tests: `pyt
 
 Copyright © 2026 João Pedro de Carvalho Soriano. Licensed under [GPL-3.0](LICENSE): you may use, study and change it; if you distribute it, keep the credit and publish your source under the same license.
 
-Uses data from [NeverSink's filter](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2), [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2) and [RePoE](https://github.com/repoe-fork/poe2), all MIT, see [licencas](licencas). The sample build follows the [guide by Lollash and GhazzyTV](https://www.poe-vault.com/poe2/witch/infernalist/minion-leveling-build). Game names and text belong to Grinding Gear Games.
+Uses data from [NeverSink's filter](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2), [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2) and [RePoE](https://github.com/repoe-fork/poe2) and calculates damage with [Path of Building (PoE2)](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2), all MIT, see [licencas](licencas). The sample build follows the [guide by Lollash and GhazzyTV](https://www.poe-vault.com/poe2/witch/infernalist/minion-leveling-build). Game names and text belong to Grinding Gear Games.
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
