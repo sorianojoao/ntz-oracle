@@ -728,6 +728,12 @@ Nível do Item: 17''')
         for k, v in (("physical", 165 / 1.44), ("fire", 30.5 - 8), ("lightning", 77.5), ("total", 165 / 1.44 + 22.5 + 77.5)):
             self.assertAlmostEqual(x["dps_" + k], v * 1.38, msg=k)
         self.assertFalse(set(x) & V.JA_NO_DPS)
+        for lg in L.IDIOMAS:                                         # uma flecha e duas flechas têm textos diferentes
+            d = L.carregar(lg); s = d["s"]
+            um, dois = [next(x for x, r, _ in d["stats"] if r == "Bow Attacks fire # additional Arrows" and ("#" in x) == q) for q in (False, True)]
+            for linha, certo in ((um, ("bow attacks fire an additional arrow", 1)), (dois.replace("#", "2"), ("bow attacks fire # additional arrows", 2))):
+                it = L.ler(montar(lg, "Crude Bow", []).replace(s["RARITY"] + "Y", s["RARITY"] + s["RARITY_RARE"]) + "\n" + linha)
+                self.assertEqual(V.preparar(it)[1].get(certo[0]), certo[1], (lg, linha))
         nome, x, origem = V.preparar(L.ler(ARMAGEDDON))
         self.assertEqual((nome, x["level # chaos bolt"], x["# to level of all chaos spell skills"], x["#% more spell damage"]), ("wand", 4, 2, 26))
         self.assertEqual(origem["#% more spell damage"], "#% more Spell Damage")

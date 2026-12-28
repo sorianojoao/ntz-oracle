@@ -252,11 +252,21 @@ def ler(texto):
 
 @lru_cache(None)
 def _modelos():
-    """{(atributo, negativo): texto em inglês do jogo}"""
+    """{(atributo, negativo): [textos em inglês do jogo]}: "# additional Arrows" e "an additional Arrow" são o mesmo atributo."""
     r = {}
     for texto, ref, neg in carregar("en")["stats"]:
-        r.setdefault((ref, bool(neg)), texto.replace("\u3164", "").strip())
+        r.setdefault((ref, bool(neg)), []).append(texto.replace("\u3164", "").strip())
     return r
+
+
+def _modelo_en(ref, neg, nums, linha):
+    """O texto em inglês com a mesma quantidade de números; se a linha já é inglesa, o que tem as mesmas palavras."""
+    ts = _modelos().get((ref, neg)) or _modelos().get((ref, False)) or [ref]
+    if [_num(v) for v in nums] == [1]:           # alguns idiomas escrevem "1" onde o inglês diz "an additional"
+        um = next((x for x in ts if "#" not in x and re.search(r"\b(an?|1)\b", x)), None)
+        if um:
+            return um
+    return min(ts, key=lambda x: (_chave(x) != _chave(linha), x.count("#") != len(nums)))
 
 
 RUNA = re.compile(r"[(（][^()（）]*(?:run[ea]|рун|ルーン|룬|รูน)[^()（）]*[)）]\s*$", re.I)
@@ -293,9 +303,10 @@ def linhas_em_ingles(it):
                     break
             if r:
                 ref, neg, nums = r
+                modelo = _modelo_en(ref, neg, nums, x)
                 nums = iter([f"{abs(_num(v)):g}" if neg else f"{_num(v):g}" for v in nums])
                 texto = re.sub(r"([+\-]?)#", lambda m: (lambda v: ("+" if m[1] == "+" and v[0] != "-" else "") + v)(next(nums, "1")),
-                               _modelos().get((ref, neg)) or _modelos().get((ref, False)) or ref)
+                               modelo)
                 texto = re.sub(r"(?m)^(\d[\d.]*%?) to (?!\d)", r"+\1 to ", texto)       # o motor só entende "+19 to maximum Mana"
                 r_.append(("runa" if RUNA.search(bloco) else "fixo" if implicito or marca and marca[1] == "implicit" else "mod", texto, ref))
                 k += n - 1
