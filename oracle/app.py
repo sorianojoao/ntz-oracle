@@ -57,7 +57,7 @@ T = {
   "d_usar": "Equipou? Ctrl+C de novo salva como sua.", "desfazer": "Desfazer", "ja_uso": "Esta já é a peça que você usa em {slot}.",
   "sem_antiga": "Não havia peça salva neste lugar: confira os números em Personagem.",
   "k_titulo": "ATALHOS NO JOGO", "k_item": "analisar o item sob o mouse", "k_item_fixo": "analisar e deixar a janela fixa", "k_painel": "abrir e fechar este painel",
-  "k_refugio": "ir para o refúgio", "k_restam": "quantos monstros faltam no mapa", "h_nivel": "Nível {n}", "h_perguntando": "Contando...", "h_nada": "O jogo não respondeu", "h_dica": "{k}: quantos faltam", "k_filtro": "recarregar o filtro de itens", "k_personagem": "ler seu personagem (tela C aberta)", "k_espaco": "Espaço",
+  "k_refugio": "ir para o refúgio", "k_restam": "quantos monstros faltam no mapa", "h_nivel": "Nível {n}", "h_ha": "há {x}", "meu": "VOCÊ JÁ USA ESTA PEÇA", "h_perguntando": "Contando...", "h_nada": "O jogo não respondeu", "h_dica": "{k}: quantos faltam", "k_filtro": "recarregar o filtro de itens", "k_personagem": "ler seu personagem (tela C aberta)", "k_espaco": "Espaço",
   "k_ocupado": "em uso por outro programa", "k_segura": "Segure Ctrl para manter aberta. {k} deixa fixa.", "k_solta": "Janela fixa: feche no X ou com {k}.",
   "a_mais": "Mais", "a_pass": "PRÓXIMA PASSIVA", "a_rumo": "Depois siga até ★ {n} (em {q} pontos)", "a_todas": "ver todas", "a_bonus": "BÔNUS PARA SEMPRE",
   "a_faltam": "faltam {n}", "a_gema": "Use gema nível {g} nas principais", "a_prox": "A de nível {g} libera no seu nível {n}.",
@@ -150,7 +150,7 @@ T = {
   "d_usar": "Equipped it? Ctrl+C again saves it as yours.", "desfazer": "Undo", "ja_uso": "This is already what you wear in {slot}.",
   "sem_antiga": "No piece was saved in this slot: check the numbers in Character.",
   "k_titulo": "IN-GAME SHORTCUTS", "k_item": "check the item under the mouse", "k_item_fixo": "check it and pin the window", "k_painel": "open and close this panel",
-  "k_refugio": "go to your hideout", "k_restam": "how many monsters are left in the map", "h_nivel": "Level {n}", "h_perguntando": "Counting...", "h_nada": "The game did not answer", "h_dica": "{k}: how many are left", "k_filtro": "reload the item filter", "k_personagem": "read your character (C screen open)", "k_espaco": "Space",
+  "k_refugio": "go to your hideout", "k_restam": "how many monsters are left in the map", "h_nivel": "Level {n}", "h_ha": "{x} ago", "meu": "YOU ALREADY USE THIS", "h_perguntando": "Counting...", "h_nada": "The game did not answer", "h_dica": "{k}: how many are left", "k_filtro": "reload the item filter", "k_personagem": "read your character (C screen open)", "k_espaco": "Space",
   "k_ocupado": "used by another program", "k_segura": "Hold Ctrl to keep it open. {k} pins it.", "k_solta": "Pinned: close with X or {k}.",
   "a_mais": "More", "a_pass": "NEXT PASSIVE", "a_rumo": "Then head for ★ {n} (in {q} points)", "a_todas": "see all", "a_bonus": "PERMANENT BONUS",
   "a_faltam": "{n} left", "a_gema": "Use level {g} gems on your main skills", "a_prox": "Level {g} unlocks at your level {n}.",
@@ -270,7 +270,7 @@ class App:
         raiz.attributes("-topmost", True)
         op = max(0.4, min(1.0, float(self.est["opacidade"])))
         raiz.attributes("-alpha", op)
-        self.sob = Sobreposicao(raiz, BG, OURO, op)
+        self.sob = Sobreposicao(raiz, BG, OURO, max(op, 0.96))      # cobre o texto do item: mais transparente, os dois se misturam
         self.sob.txt.configure(fg=FG)
         self.sob.cabecalho("NTZ ORACLE", OURO, DIM, CARD)
         self.sob.segura = lambda: teclas.segurando(teclas.CTRL)
@@ -281,7 +281,7 @@ class App:
         raiz.bind("<Destroy>", lambda e: e.widget is raiz and self.motor.fechar(), add="+")
         raiz.bind("<Destroy>", lambda e: e.widget is raiz and self.mercado.fechar(), add="+")
         self.log, self.avisados, self.nivel_area = None, set(), 0
-        self.crono, self.restam, self.pediu_restam = registro.Cronometro(), "", 0.0
+        self.crono, self.restam, self.pediu_restam, self.contou = registro.Cronometro(), "", 0.0, 0.0
         self.pilula = Botaozinho(raiz, BG, OURO, self.alternar)
         self.fixar, self.seq_pedido = False, None
         self.aberto, self.jogo_visto, self.vivo = False, False, True
@@ -724,7 +724,7 @@ class App:
             self.esperar_copia()
         elif nome in ("refugio", "filtro", "restam") and jogo_na_frente():
             if nome == "restam" and self.log:
-                self.log.esperando, self.pediu_restam, self.restam = True, time.monotonic(), self.t["h_perguntando"]
+                self.log.esperando, self.pediu_restam, self.restam, self.contou = True, time.monotonic(), self.t["h_perguntando"], 0.0
                 self.mostrar_lugar()
             self.copiar({"refugio": "/hideout", "restam": "/remaining"}.get(nome, RECARREGAR))
             self.seq = self.seq_clip()           # este texto é nosso: não é item copiado
@@ -1236,9 +1236,9 @@ class App:
                 if not primeira:
                     self.avisar_nivel(v)
             elif tipo == "nivel_area":
-                self.nivel_area, self.restam = v, ""
+                self.nivel_area, self.restam, self.contou = v, "", 0.0
             elif tipo == "restam":
-                self.restam = v
+                self.restam, self.contou = v, time.monotonic()
             elif tipo == "passiva":
                 if not primeira:
                     self.ler_historico()
@@ -1272,9 +1272,11 @@ class App:
         if not luta:
             self.pilula.escrever("")
             return
-        s = self.crono.total(agora)
+        s, ha = self.crono.total(agora), int(agora - self.contou) if self.contou else 0
+        # o número é do último F6: a regra da GGG proíbe perguntar por tempo, então a idade dele fica à vista
+        idade = f"{t['h_ha'].format(x=f'{ha} s' if ha < 60 else f'{ha // 60} min')}  ·  {self.teclado['restam']}" if ha >= 10 else ""
         self.pilula.escrever("\n".join(x for x in (g.lugar, f"{t['h_nivel'].format(n=self.nivel_area)}  ·  {s // 60}:{s % 60:02d}",
-                                                   self.restam or t["h_dica"].format(k=self.teclado["restam"])) if x))
+                                                   self.restam or t["h_dica"].format(k=self.teclado["restam"]), idade) if x))
 
     def linha_int(self, precisa):
         tem = self.est["perso"]["int"]
@@ -1680,13 +1682,14 @@ class App:
         it, t, ui = self.item, self.t, self.est["ui"]
         eq = self.equipados()
         res = av.avaliar(it, eq, self.est["perso"], self.perfil, self.est.get("habilidades"))
-        real, estimado = self.dano_real(res), res.veredito
+        meu = bool(self.slot_salvo())
+        real, estimado = None if meu else self.dano_real(res), res.veredito
         if isinstance(real, dict):
             res.veredito = motor.veredito(res.veredito, real["dano"], real["vida"])
         for w in (self.txt, self.sob.txt):
             w.tag_configure("ver", foreground=COR[res.veredito], font=("Segoe UI", 17, "bold"))
-        p, cai = [(t[res.veredito], "ver")], []
-        if res.veredito in ("troca", "empate", "bloqueado"):
+        p, cai = [(t["meu"] if meu else t[res.veredito], "ver")], []
+        if not meu and res.veredito in ("troca", "empate", "bloqueado"):
             cai = av.quedas(res, self.est["perso"], guia.meta_res(self.est["perso"]["nivel"]))
             if cai and res.veredito == "troca":
                 p = [(t["q_titulo"], "ver")]
@@ -1699,20 +1702,20 @@ class App:
         p.append((it.base_local if it.base_local != it.nome else SL[ui][res.slot], "dim"))
         if it.unico:
             p += self.linhas_preco(it.unico)
-        p += self.linhas_valor(it, serve=res.veredito in ("troca", "bloqueado", "sem_base"))
+        p += self.linhas_valor(it, serve=meu or res.veredito in ("troca", "bloqueado", "sem_base"))
         if res.cadastro_errado and res.veredito == "sem_base":
             p.append((t["errado"].format(n=res.cadastro_errado, slot=SL[ui][res.slot]), "aviso"))
-        elif "d_" + res.veredito in t:
+        elif not meu and "d_" + res.veredito in t:
             p.append((t["d_" + res.veredito].format(slot=SL[ui][res.slot]), "aviso"))
         if it.dps:
             p.append((t["d_dps"].format(n=it.dps["total"], f=it.dps["fisico"], e=it.dps["elemental"]), "sec"))
-            velha = eq[res.slot].dps if res.slot in eq else None
+            velha = eq[res.slot].dps if res.slot in eq and not meu else None
             if velha:
                 v = (it.dps["total"] / velha["total"] - 1) * 100
                 p.append((t["d_antes"].format(a=velha["total"], v=v), "mais" if v > 0 else "menos"))
         if res.faltam:
             p.append((t["falta"] + ": " + ", ".join(f"{v:.0f} {t[k]}" for k, v in res.faltam.items()), "aviso"))
-        if res.veredito in ("troca", "empate", "manter", "bloqueado"):
+        if not meu and res.veredito in ("troca", "empate", "manter", "bloqueado"):
             p.append((t["comp"].format(n=eq[res.slot].nome), "dim"))
             if self.perfil.get("arma_ataque") and res.slot == "principal" and not res.dps:
                 p.append((t["b_arma"], "aviso"))
