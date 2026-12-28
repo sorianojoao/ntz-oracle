@@ -9,7 +9,7 @@ import tkinter as tk
 import webbrowser
 
 from . import avaliador as av
-from . import baixar, builds, campanha, filtro, guia, leitor, mapas, motor, passos, registro, tela
+from . import baixar, builds, campanha, filtro, guia, leitor, mapas, motor, passos, registro, tela, teclas
 from .mercado import Mercado
 from .pastas import DADOS, RAIZ, REPO, VERSAO, idioma_do_windows
 from .sobreposicao import Aviso, Botaozinho, Sobreposicao, area_jogo, jogo_na_frente
@@ -18,7 +18,7 @@ ARQ = DADOS / "personagem.json"
 ABRIR = DADOS / "abrir"
 REPETIR = 5           # segundos para o segundo Ctrl+C contar como "estou usando"
 AUTO = True           # atualiza preços e filtro ao abrir, se tiverem mais de 6 horas
-PADRAO = {"ui": idioma_do_windows(), "opacidade": 0.88, "perfil": "ed_lacaios", "itens": {}, "orcamento": 7, "liga_manual": "", "tecla": "F8", "forca": filtro.NORMAL,
+PADRAO = {"ui": idioma_do_windows(), "opacidade": 0.88, "perfil": "ed_lacaios", "itens": {}, "orcamento": 7, "liga_manual": "", "atalhos": {}, "forca": filtro.NORMAL,
           "perso": {"nome": "", "nivel": 1, "str": 0, "dex": 0, "int": 0, "espirito": 0, "fogo": 0, "gelo": 0, "raio": 0, "caos": 0}}
 DO_PERSONAGEM = ("perso", "itens", "pegas", "bonus", "ato", "feitos", "build", "por_build", "habilidades", "classe")     # muda junto com o personagem
 RECARREGAR = "/reloaditemfilter"                 # comando de chat do próprio jogo
@@ -56,6 +56,9 @@ T = {
   "g_culpa": "{n} ({s}) tira {v} de resistência. Trocar já melhora.", "de": "a", "e": " e ",
   "d_usar": "Equipou? Ctrl+C de novo salva como sua.", "desfazer": "Desfazer", "ja_uso": "Esta já é a peça que você usa em {slot}.",
   "sem_antiga": "Não havia peça salva neste lugar: confira os números em Personagem.",
+  "k_titulo": "ATALHOS NO JOGO", "k_item": "analisar o item sob o mouse", "k_item_fixo": "analisar e deixar a janela fixa", "k_painel": "abrir e fechar este painel",
+  "k_refugio": "ir para o refúgio", "k_filtro": "recarregar o filtro de itens", "k_personagem": "ler seu personagem (tela C aberta)", "k_espaco": "Espaço",
+  "k_ocupado": "em uso por outro programa", "k_segura": "Segure Ctrl para manter aberta. {k} deixa fixa.", "k_solta": "Janela fixa: feche no X ou com {k}.",
   "a_mais": "Mais", "a_pass": "PRÓXIMA PASSIVA", "a_rumo": "Depois siga até ★ {n} (em {q} pontos)", "a_todas": "ver todas", "a_bonus": "BÔNUS PARA SEMPRE",
   "a_faltam": "faltam {n}", "a_gema": "Use gema nível {g} nas principais", "a_prox": "A de nível {g} libera no seu nível {n}.",
   "agora": "Agora", "guia": "Equipamento", "cad": "Cadastrar peças", "cad_fim": "Terminar cadastro", "orcamento": "Gastar até (Exalted)",
@@ -75,14 +78,14 @@ T = {
   "ganha": "Ganha", "perde": "Perde", "tem": "O que ele tem", "falta": "Falta", "pontos": "{v:+.0f} pontos (estimativa)",
   "uso": "É o que eu uso", "uso1": "Uso no anel 1", "uso2": "Uso no anel 2", "perso": "Personagem", "sair": "Encerrar o NTZ Oracle", "hab": "Habilidades", "filtro": "Atualizar filtro e preços", "baixando": "Baixando preços...",
   "f_ok": "Filtro atualizado!\nNo jogo: Opções > Jogo > Filtro de Itens.\nEscolha \"NTZ Oracle\" ou clique em recarregar.\n\nJá está escolhido? Digite no chat do jogo: /reloaditemfilter",
-  "f_copiar": "Copiar o comando", "f_mudou": "Filtro atualizado", "f_mudou_d": "Para valer, digite no chat: /reloaditemfilter",
+  "f_copiar": "Copiar o comando", "f_mudou": "Filtro atualizado", "f_mudou_d": "Para valer, aperte F7 no jogo (ou digite no chat: /reloaditemfilter)",
   "liga_manual": "Liga (vazio = atual)", "v_nova": "Versão {v} disponível: baixar", "v_build": "Escolher minha build",
-  "v_ola": "BEM-VINDO AO NTZ ORACLE", "v_texto": "Eu mostro se um item é melhor que o seu, quanto ele vale e o que fazer no seu nível, seguindo a build que você escolher.\n\nPara eu conhecer seu personagem, sem digitar nada:\n1.  no jogo, abra a tela de personagem (C)\n2.  aperte {k}\n\nO que eu leio:\n•  a tela de personagem, uma vez a cada {k}\n•  o item que você copia com Ctrl+C no jogo\n•  o registro do jogo (Client.txt): nível, área e passivas\n•  arquivos .build que chegam em Downloads\n\nNada disso sai do seu computador. Eu não clico, não jogo por você e não mexo no jogo.",
+  "v_ola": "BEM-VINDO AO NTZ ORACLE", "v_texto": "Eu mostro se um item é melhor que o seu, quanto ele vale e o que fazer no seu nível, seguindo a build que você escolher.\n\nPara eu conhecer seu personagem, sem digitar nada:\n1.  no jogo, abra a tela de personagem (C)\n2.  aperte {k}\n\nO que eu leio:\n•  a tela de personagem, uma vez a cada {k}\n•  o item sob o mouse, quando você aperta Ctrl+D (ou Ctrl+C)\n•  o registro do jogo (Client.txt): nível, área e passivas\n•  arquivos .build que chegam em Downloads\n\nNada disso sai do seu computador. Eu não clico, não jogo por você e não mexo no jogo.",
   "q_titulo": "MELHOR, MAS DERRUBA RESISTÊNCIA", "q_linha": "Resistência a {e}: {a}% → {d}%", "q_nome": {"fogo": "fogo", "gelo": "gelo", "raio": "raio", "caos": "caos"},
   "v_nota": "Copiar preço: {p}", "v_nota_d": "Para vender: ponha na aba de venda e cole esse preço na nota do item. É um pouco abaixo da média, para sair mais rápido.",
   "v_cambio": "Para vender: use o câmbio de moedas do jogo.", "g_vend": "Copiar busca para o vendedor", "g_vend_d": "O botão abaixo copia uma busca pronta: cole no vendedor ou no baú e o que falta para você acende.", "copiado": "Copiado ✓",
-  "forca": ["Filtro: leve", "Filtro: normal", "Filtro: forte"],
-  "forca_d": ["Leve: mostra também, apagados, os raros de outras builds e os únicos baratos.", "Normal: só o que é da build ou vende.", "Forte: some também o equipamento mágico e o ouro miúdo."],
+  "forca": ["Filtro: leve", "Filtro: normal", "Filtro: forte", "Filtro: mapas"],
+  "forca_d": ["Leve: mostra também, apagados, os raros de outras builds e os únicos baratos.", "Normal: só o que é da build ou vende.", "Forte: some também o equipamento mágico e o ouro miúdo.", "Mapas: para depois da campanha. Usa o Very Strict do NeverSink e, dos raros da sua build, só mostra arma e armadura de nível de item 75 ou mais. Durante a campanha, fique no Forte."],
   "a_titulo": "QUALIDADE DOS ATRIBUTOS  (1 é o melhor)", "a_p": "prefixo", "a_s": "sufixo", "a_vaga": "Cabe mais: {p} prefixo e {s} sufixo", "a_cheio": "Não cabe mais atributo",
   "a_dica": "Para ver a qualidade dos atributos, copie com Ctrl+Alt+C.", "d_dps": "Dano por segundo: {n:.0f}  (físico {f:.0f}, elemental {e:.0f})", "d_antes": "A sua arma: {a:.0f}  ({v:+.0f}%)",
   "camp": "Campanha", "c_bonus": "BÔNUS PERMANENTES", "c_ato": "ATO {a}  ·  {f} de {n}", "c_tenho": "Tenho ✓", "c_tirar": "desmarcar", "c_mais": "e mais {n}. Veja tudo em Campanha.",
@@ -141,6 +144,9 @@ T = {
   "g_culpa": "{n} ({s}) takes away {v} resistance. Replacing it already helps.", "de": "to", "e": " and ",
   "d_usar": "Equipped it? Ctrl+C again saves it as yours.", "desfazer": "Undo", "ja_uso": "This is already what you wear in {slot}.",
   "sem_antiga": "No piece was saved in this slot: check the numbers in Character.",
+  "k_titulo": "IN-GAME SHORTCUTS", "k_item": "check the item under the mouse", "k_item_fixo": "check it and pin the window", "k_painel": "open and close this panel",
+  "k_refugio": "go to your hideout", "k_filtro": "reload the item filter", "k_personagem": "read your character (C screen open)", "k_espaco": "Space",
+  "k_ocupado": "used by another program", "k_segura": "Hold Ctrl to keep it open. {k} pins it.", "k_solta": "Pinned: close with X or {k}.",
   "a_mais": "More", "a_pass": "NEXT PASSIVE", "a_rumo": "Then head for ★ {n} (in {q} points)", "a_todas": "see all", "a_bonus": "PERMANENT BONUS",
   "a_faltam": "{n} left", "a_gema": "Use level {g} gems on your main skills", "a_prox": "Level {g} unlocks at your level {n}.",
   "agora": "Now", "guia": "Gear", "cad": "Add my gear", "cad_fim": "Finish adding", "orcamento": "Spend up to (Exalted)",
@@ -160,14 +166,14 @@ T = {
   "ganha": "Gains", "perde": "Loses", "tem": "What it has", "falta": "Missing", "pontos": "{v:+.0f} points (estimate)",
   "uso": "I'm using this", "uso1": "Using as ring 1", "uso2": "Using as ring 2", "perso": "Character", "sair": "Quit NTZ Oracle", "hab": "Skills", "filtro": "Update filter and prices", "baixando": "Downloading prices...",
   "f_ok": "Filter updated!\nIn game: Options > Game > Item Filter.\nPick \"NTZ Oracle\" or hit reload.\n\nAlready picked? Type in the game chat: /reloaditemfilter",
-  "f_copiar": "Copy the command", "f_mudou": "Filter updated", "f_mudou_d": "To apply it, type in chat: /reloaditemfilter",
+  "f_copiar": "Copy the command", "f_mudou": "Filter updated", "f_mudou_d": "To apply it, press F7 in game (or type in chat: /reloaditemfilter)",
   "liga_manual": "League (empty = current)", "v_nova": "Version {v} is out: download", "v_build": "Choose my build",
-  "v_ola": "WELCOME TO NTZ ORACLE", "v_texto": "I tell you if an item is better than yours, what it sells for and what to do at your level, following the build you choose.\n\nTo let me know your character, without typing:\n1.  in game, open the character screen (C)\n2.  press {k}\n\nWhat I read:\n•  the character screen, once per {k} press\n•  the item you copy with Ctrl+C in game\n•  the game log (Client.txt): level, area and passives\n•  .build files that land in Downloads\n\nNone of it leaves your computer. I don't click, play for you or touch the game.",
+  "v_ola": "WELCOME TO NTZ ORACLE", "v_texto": "I tell you if an item is better than yours, what it sells for and what to do at your level, following the build you choose.\n\nTo let me know your character, without typing:\n1.  in game, open the character screen (C)\n2.  press {k}\n\nWhat I read:\n•  the character screen, once per {k} press\n•  the item under your mouse, when you press Ctrl+D (or Ctrl+C)\n•  the game log (Client.txt): level, area and passives\n•  .build files that land in Downloads\n\nNone of it leaves your computer. I don't click, play for you or touch the game.",
   "q_titulo": "BETTER, BUT COSTS RESISTANCE", "q_linha": "{e} resistance: {a}% → {d}%", "q_nome": {"fogo": "Fire", "gelo": "Cold", "raio": "Lightning", "caos": "Chaos"},
   "v_nota": "Copy price: {p}", "v_nota_d": "To sell: put it in a for-sale tab and paste this price in the item's note. It is a bit under the average, to sell faster.",
   "v_cambio": "To sell: use the in-game currency exchange.", "g_vend": "Copy vendor search", "g_vend_d": "The button below copies a ready search: paste it at a vendor or in your stash to light up what you are missing.", "copiado": "Copied ✓",
-  "forca": ["Filter: light", "Filter: normal", "Filter: strict"],
-  "forca_d": ["Light: also shows, dimmed, rares for other builds and cheap uniques.", "Normal: only what fits the build or sells.", "Strict: magic gear and small gold are hidden too."],
+  "forca": ["Filter: light", "Filter: normal", "Filter: strict", "Filter: maps"],
+  "forca_d": ["Light: also shows, dimmed, rares for other builds and cheap uniques.", "Normal: only what fits the build or sells.", "Strict: magic gear and small gold are hidden too.", "Maps: for after the campaign. Uses NeverSink's Very Strict and, from rares for your build, only shows weapons and armour of item level 75 or more. During the campaign, stay on Strict."],
   "a_titulo": "MODIFIER TIERS  (1 is the best)", "a_p": "prefix", "a_s": "suffix", "a_vaga": "Room for: {p} prefix and {s} suffix", "a_cheio": "No room for more modifiers",
   "a_dica": "To see modifier tiers, copy with Ctrl+Alt+C.", "d_dps": "Damage per second: {n:.0f}  (physical {f:.0f}, elemental {e:.0f})", "d_antes": "Your weapon: {a:.0f}  ({v:+.0f}%)",
   "camp": "Campaign", "c_bonus": "PERMANENT BONUSES", "c_ato": "ACT {a}  ·  {f} of {n}", "c_tenho": "Got it ✓", "c_tirar": "untick", "c_mais": "and {n} more. See them all in Campaign.",
@@ -248,6 +254,9 @@ class App:
         op = max(0.4, min(1.0, float(self.est["opacidade"])))
         raiz.attributes("-alpha", op)
         self.sob = Sobreposicao(raiz, BG, OURO, op)
+        self.sob.txt.configure(fg=FG)
+        self.sob.cabecalho("NTZ ORACLE", OURO, DIM, CARD)
+        self.sob.segura = lambda: teclas.segurando(teclas.CTRL)
         self.aviso = Aviso(raiz, BG, OURO, op)
         self.mercado = Mercado()
         self.motor, self.reais, self.fim_real, self.pedindo = motor.Motor(), {}, None, None
@@ -255,12 +264,15 @@ class App:
         raiz.bind("<Destroy>", lambda e: e.widget is raiz and self.mercado.fechar(), add="+")
         self.log, self.avisados, self.nivel_area = None, set(), 0
         self.pilula = Botaozinho(raiz, BG, OURO, self.alternar)
+        self.fixar, self.seq_pedido = False, None
         self.aberto, self.jogo_visto, self.vivo = False, False, True
         self.baixando, self.fim_filtro, self.refiltrar, self.trocou_sozinho = False, None, False, False
         self.guia_b, self.fim_guia = None, None
         self.copia = ("", 0.0)                   # último item copiado e quando: repetir = "estou usando"
         self.antes, self.versao_nova, self.fim_versao = None, "", ""
-        self.tecla = tela.Tecla(self.est["tecla"], jogo_na_frente)
+        self.teclado = {**teclas.PADRAO, **{k: v for k, v in (self.est.get("atalhos") or {}).items() if k in teclas.PADRAO and teclas.ler(v)}}
+        self.atalhos = teclas.Atalhos(self.teclado, jogo_na_frente)
+        self.pediu_item = 0.0                    # quando o atalho de item foi apertado: não vale como "copiei de novo, estou usando"
         self.lendo, self.fim_leitura, self.escaneando, self.fim_historico, self.reler, self.nomes = False, None, False, None, False, []
         self.cadastro = None                     # peças salvas no cadastro rápido; None = desligado
         raiz.bind("<Destroy>", lambda e: setattr(self, "vivo", self.vivo and e.widget is not raiz))
@@ -275,6 +287,7 @@ class App:
         self.olhar_downloads()
         self.acompanhar_jogo()
         self.vigiar()
+        self.ouvir_atalhos()
         self.renovar_precos()
         if AUTO:
             threading.Thread(target=self.ver_versao, daemon=True).start()
@@ -396,18 +409,27 @@ class App:
     def mostrar_mais(self):
         """O que se usa de vez em quando mora aqui, para não disputar espaço com o jogo."""
         t = self.t
-        w = self.abrir_tela("mais", t["a_mais"].upper())
+        w, par = self.abrir_tela("mais", t["a_mais"].upper()), False
         for texto, cmd, cor in ((t["b_trocar"].format(n=self.perfil["nome"][self.est["ui"]][:40]).replace("  ▾", ""), self.mostrar_builds, OURO),
                                 (t["cad"], self.alternar_cadastro, FG), (t["perso"], self.janela_perso, FG), (t["hab"], self.janela_hab, FG),
                                 (t["filtro"], self.atualizar_filtro, FG), (t["forca"][self.est["forca"]], self.trocar_forca, FG),
                                 ("English" if self.est["ui"] == "pt" else "Português", self.trocar_ui, FG), (t["sair"], self.r.destroy, DIM)):
-            q = tk.Frame(w, bg=CARD, width=374, height=36)
+            largo = cmd == self.mostrar_builds or cmd == self.r.destroy
+            q = tk.Frame(w, bg=CARD, width=374 if largo else 181, height=34)
             q.pack_propagate(False)
             b = self.botao(q, texto, cmd, BG, cor)
             b.configure(anchor="w", font=("Segoe UI", 10))
             b.pack(fill="both", expand=True)
-            w.insert("end", "\n")
-            w.window_create("end", window=q, pady=2)
+            if largo or not par:
+                w.insert("end", "\n")
+            w.window_create("end", window=q, pady=2, padx=0 if largo or not par else 4)
+            par = not largo and not par
+        w.insert("end", "\n\n" + t["k_titulo"], "sec")
+        for nome, tecla in self.teclado.items():
+            w.insert("end", f"\n{tecla.replace('Space', t['k_espaco'])}   ", "peca")
+            w.insert("end", t["k_" + nome], "dim")
+            if nome in self.atalhos.ocupados:
+                w.insert("end", "   " + t["k_ocupado"], "menos")
         w.configure(state="disabled")
 
     def mostrar_passivas(self):
@@ -500,9 +522,6 @@ class App:
                 self.atualizar_filtro(avisar=False)
         if self.fim_guia:
             self.receber_guia()
-        if self.tecla.apertada:
-            self.tecla.apertada = False
-            self.ler_personagem()
         if self.fim_leitura:
             self.receber_personagem()
         if self.fim_historico:
@@ -526,7 +545,7 @@ class App:
         self.copiar(RECARREGAR)
 
     def trocar_forca(self):
-        self.est["forca"] = (self.est["forca"] + 1) % 3
+        self.est["forca"] = (self.est["forca"] + 1) % len(self.t["forca"])
         self.gravar()
         self.montar()
         self.item, self.tela = None, "forca"
@@ -554,8 +573,8 @@ class App:
             return
         self.item, self.tela = None, "ola"
         self.mostrar_texto("")
-        self.escrever([(self.t["v_ola"], "nome"), ("\n" + self.t["v_texto"].format(k=self.est["tecla"]), "")])
-        self.botao(self.acoes, self.t["l_ler"].format(k=self.est["tecla"]), self.ler_personagem, OURO, BG).pack(fill="x", pady=(0, 4))
+        self.escrever([(self.t["v_ola"], "nome"), ("\n" + self.t["v_texto"].format(k=self.teclado["personagem"]), "")])
+        self.botao(self.acoes, self.t["l_ler"].format(k=self.teclado["personagem"]), self.ler_personagem, OURO, BG).pack(fill="x", pady=(0, 4))
         self.botao(self.acoes, self.t["v_build"], self.mostrar_builds).pack(fill="x")
 
     # --- personagem sem digitar: tela (uma foto por aperto) e registro do jogo
@@ -581,7 +600,7 @@ class App:
         (r, volta), self.fim_leitura, self.lendo = self.fim_leitura, None, False
         t, normal = self.t, ("Segoe UI", 11)
         if "erro" in r:
-            self.aviso.mostrar([(t[r["erro"]], VERM, ("Georgia", 14, "bold")), (t["l_nao_d"].format(k=self.est["tecla"]), FG, normal)], 6)
+            self.aviso.mostrar([(t[r["erro"]], VERM, ("Georgia", 14, "bold")), (t["l_nao_d"].format(k=self.teclado["personagem"]), FG, normal)], 6)
             if volta:
                 self.abrir_painel()
             return
@@ -658,10 +677,60 @@ class App:
                 self.mostrar_agora()
 
     # --- área de transferência: só lê quando muda e ignora tudo que não for item do jogo
-    def vigiar(self):
+    # --- atalhos dentro do jogo
+    def ouvir_atalhos(self):
         try:
             if self.fim_real:
                 self.receber_real()
+            while self.atalhos.fila:
+                self.atalho(self.atalhos.fila.pop(0))
+        finally:
+            if self.vivo:
+                self.r.after(30, self.ouvir_atalhos)
+
+    def atalho(self, nome):
+        if nome == "personagem":
+            self.ler_personagem()
+        elif nome == "painel":
+            self.alternar()
+        elif nome in ("item", "item_fixo"):
+            if nome == "item_fixo" and self.sob.visivel and self.sob.fixa:
+                self.sob.esconder()              # o mesmo atalho fecha
+                return
+            self.fixar, self.pediu_item = nome == "item_fixo", time.monotonic()
+            self.seq_pedido = self.seq_clip()
+            teclas.copiar_item(teclas.ler(self.teclado[nome])[1])
+            self.esperar_copia()
+        elif nome in ("refugio", "filtro") and jogo_na_frente():
+            self.copiar("/hideout" if nome == "refugio" else RECARREGAR)
+            self.seq = self.seq_clip()           # este texto é nosso: não é item copiado
+            self.r.update_idletasks()
+            teclas.abrir_chat()
+            self.r.after(60, lambda: jogo_na_frente() and teclas.colar_e_enviar())
+
+    @staticmethod
+    def seq_clip():
+        return ctypes.windll.user32.GetClipboardSequenceNumber() if sys.platform == "win32" else None
+
+    def esperar_copia(self):
+        """O jogo leva alguns milésimos para copiar. Sem item sob o mouse nada muda, e a janela não abre."""
+        seq = self.seq_clip()
+        if seq != self.seq_pedido:
+            if seq != self.seq and jogo_na_frente():      # senão a vigia de sempre já leu esta cópia
+                self.seq = seq
+                self.ler_copia()
+        elif time.monotonic() - self.pediu_item < 0.6:
+            self.r.after(20, self.esperar_copia)
+
+    def ler_copia(self):
+        try:
+            texto = self.r.clipboard_get()
+        except tk.TclError:                      # vazio, imagem ou em uso
+            texto = ""
+        self.receber(texto)
+
+    def vigiar(self):
+        try:
             if self.pronto:
                 seq = ctypes.windll.user32.GetClipboardSequenceNumber() if sys.platform == "win32" else None
                 novo = seq is None or seq != self.seq
@@ -670,16 +739,16 @@ class App:
                     self.inicio()
                 # Regra da GGG: ler só o que o jogador copiou, uma vez por tecla. O que é copiado fora do jogo não é lido.
                 elif novo and jogo_na_frente():
-                    try:
-                        texto = self.r.clipboard_get()
-                    except tk.TclError:          # vazio, imagem ou em uso
-                        texto = ""
-                    self.receber(texto)
+                    self.ler_copia()
         finally:
             if self.vivo:
                 self.r.after(250, self.vigiar)
 
     def receber(self, texto):
+        por_atalho = time.monotonic() - self.pediu_item < 0.8
+        self.sob.fixa = por_atalho and self.fixar
+        pr = filtro.carregar_precos()
+        self.sob.info.configure(text=f"1 Divine = {pr['divino']:.0f} Exalted" if pr else "")
         try:
             self.item = leitor.ler(texto)
             if self.est.get("idioma_jogo") != self.item.idioma:
@@ -700,8 +769,8 @@ class App:
             self.cadastrar_item()
             return
         ultimo, quando = self.copia
-        self.copia = (texto, time.monotonic())
-        if texto == ultimo and time.monotonic() - quando < REPETIR and self.pode_usar():
+        self.copia = ("", 0.0) if por_atalho else (texto, time.monotonic())
+        if not por_atalho and texto == ultimo and time.monotonic() - quando < REPETIR and self.pode_usar():
             self.copia = ("", 0.0)
             self.usar(self.slot_da_troca())
         else:
@@ -1546,7 +1615,8 @@ class App:
         self.escrever(p)
         self.botoes_uso(self.acoes)
         if self.sobre and not (chegou and not self.sob.visivel):      # a conta chegou depois de o jogador fechar: não reabre
-            self.escrever(p, self.sob.txt)
+            dica = t["k_solta" if self.sob.fixa else "k_segura"].format(k=self.teclado["item_fixo"])
+            self.escrever(p + [("\n" + dica, "dim")], self.sob.txt)
             self.botoes_uso(self.sob.acoes)
             self.sob.mostrar(manter_lugar=(bool(recado) or chegou) and self.sob.visivel)
 
@@ -1655,7 +1725,7 @@ class App:
             e.insert(0, self.est[k] if k in self.est else self.est["perso"].get(k, ""))
             e.grid(row=i, column=1, padx=8, pady=2)
             campos[k] = e
-        self.botao(j, t["l_ler"].format(k=self.est["tecla"]), self.ler_personagem, CARD, OURO).grid(row=19, column=0, columnspan=2, sticky="ew", pady=(6, 0))
+        self.botao(j, t["l_ler"].format(k=self.teclado["personagem"]), self.ler_personagem, CARD, OURO).grid(row=19, column=0, columnspan=2, sticky="ew", pady=(6, 0))
         tk.Label(j, text=t["aviso_attr"], bg=BG, fg=DIM, wraplength=260, justify="left").grid(
             row=20, column=0, columnspan=2, sticky="w", pady=6)
         eq = self.equipados()

@@ -415,17 +415,22 @@ Nível do Item: 17''')
                 self.assertTrue(ve(forte, "Stackable Currency", "Normal", area, BaseType=m, StackSize=1), m)
             self.assertFalse(ve(forte, "Stackable Currency", "Normal", area, BaseType="Gold", StackSize=20))
             self.assertTrue(ve(forte, "Stackable Currency", "Normal", area, BaseType="Gold", StackSize=900))
+        mapas = S.ler(F.gerar(pr, fb, forca=F.PARA_MAPAS)[0])
+        self.assertTrue(ve(mapas, "Wands", "Rare", 70, ItemLevel=78))
+        self.assertFalse(ve(mapas, "Wands", "Rare", 70, ItemLevel=70))
+        self.assertTrue(ve(mapas, "Rings", "Rare", 70, ItemLevel=70))
+        self.assertTrue(ve(mapas, "Wands", "Rare", 20, ItemLevel=20))         # na campanha não exige nível de item
         n = S.ler(F.gerar(pr, fb, {"nome": "?", "armas": [], "defesas": ["es", "armour", "evasion"]})[0])
         self.assertTrue(ve(n, "Bows", "Rare"))                      # build sem arma conhecida: não esconde arma
 
     def test_atualizar_reaproveita_e_avisa_so_se_mudou(self):
         import tempfile, time
         from oracle import filtro as F
-        guarda = F.PRECOS, F.BASE, F.buscar_precos, F.baixar, F.gerar
+        guarda = F.PRECOS, F.BASE, F.BASE_MAPAS, F.buscar_precos, F.baixar, F.gerar
         with tempfile.TemporaryDirectory() as d:
             d, pedidos = Path(d), []
             try:
-                F.PRECOS, F.BASE = d / "p.json", d / "b.filter"
+                F.PRECOS, F.BASE, F.BASE_MAPAS = d / "p.json", d / "b.filter", d / "m.filter"
                 F.baixar = lambda u: (pedidos.append(u), json.dumps({"economyLeagues": [
                     {"name": "HC X", "hardcore": True, "indexed": True}, {"name": "X", "hardcore": False, "indexed": True}]})
                     if u == F.LIGAS else "\nShow" * 120)[1]
@@ -439,10 +444,12 @@ Nível do Item: 17''')
                 corpo[0] = "b"
                 self.assertTrue(F.atualizar(destino=d, validade=600)[1]["mudou"])
                 self.assertEqual(len(pedidos), n)                    # trocar de build não baixa nada
+                F.atualizar(destino=d, validade=600, forca=F.PARA_MAPAS)
+                self.assertEqual(pedidos[n:], [F.URL_MAPAS])         # o nível Mapas só busca o arquivo que falta
                 F.atualizar("Standard", destino=d, validade=600)
                 self.assertIn("Standard", pedidos)                   # liga escolhida vale na hora
             finally:
-                F.PRECOS, F.BASE, F.buscar_precos, F.baixar, F.gerar = guarda
+                F.PRECOS, F.BASE, F.BASE_MAPAS, F.buscar_precos, F.baixar, F.gerar = guarda
 
     def test_sem_nome_nao_le_nivel_dos_outros(self):
         from oracle import registro as R
@@ -647,6 +654,32 @@ Nível do Item: 17''')
                 a.mostrar(x); self.assertTrue(a.visivel)           # depois de sumir, pode voltar
         finally:
             r.destroy()
+
+    def test_atalhos(self):
+        from oracle import teclas as K
+        self.assertEqual(K.ler("Ctrl+Alt+D"), (3, 0x44))
+        self.assertEqual(K.ler("shift+space"), (4, 0x20))
+        self.assertEqual(K.ler("F8"), (0, 0x77))
+        for x in ("Ctrl+C", "D", "Space", "F13", "Ctrl+", "Meta+D", ""):
+            self.assertIsNone(K.ler(x), x)                    # do jogo, letra sozinha ou tecla que não existe
+        self.assertTrue(all(K.ler(v) for v in K.PADRAO.values()))
+        self.assertEqual(len({K.ler(v) for v in K.PADRAO.values()}), len(K.PADRAO))
+        for ctrl in (True, False):
+            p = K.passos_copiar(0x44, ctrl)
+            self.assertEqual(sum(1 for vk, d in p if vk == K.C and d), 1)                 # um aperto, uma cópia
+            self.assertEqual({vk for vk, d in p if d} - {vk for vk, d in p if not d}, set())   # nada fica preso
+            self.assertEqual(any(vk == K.CTRL for vk, _ in p), not ctrl)                  # não solta o Ctrl que o jogador segura
+        import ctypes
+        self.assertEqual(ctypes.sizeof(K._ENTRADA), 40 if ctypes.sizeof(ctypes.c_void_p) == 8 else 28)
+
+    def test_janela_ao_lado_do_inventario(self):
+        from oracle.sobreposicao import lado_do_painel as L
+        jogo = (0, 0, 1920, 1080)
+        self.assertEqual(L(1700, 700, 360, 0, jogo), (1920 - 666 - 360, 0))
+        self.assertEqual(L(200, 400, 360, 0, jogo), (666, 0))
+        self.assertIsNone(L(960, 500, 360, 0, jogo))          # no meio da tela: ao lado do mouse, como antes
+        self.assertIsNone(L(100, 100, 360, 0, (0, 0, 1280, 1024)))      # não cabe: não cobre os painéis
+        self.assertEqual(L(-1800, 400, 360, 0, (-1920, 0, 0, 1080)), (-1920 + 666, 0))
 
     def test_janela_do_trade(self):
         from unittest import mock

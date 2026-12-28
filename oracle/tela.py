@@ -147,23 +147,3 @@ def ler_personagem():
     finally:
         arq.unlink(missing_ok=True)
         os.rmdir(d)
-
-
-class Tecla:
-    """Tecla de leitura. Só fica reservada enquanto o jogo está na frente; fora dele a tecla é do Windows."""
-    def __init__(self, nome, na_frente):
-        m = re.fullmatch(r"F([1-9]|1[0-2])", str(nome).upper())
-        self.vk, self.na_frente, self.apertada, self.vivo = 0x6F + int(m[1]) if m else 0x77, na_frente, False, True
-        if sys.platform == "win32":
-            threading.Thread(target=self.ouvir, daemon=True).start()
-
-    def ouvir(self):
-        u, msg, presa = ctypes.WinDLL("user32"), wintypes.MSG(), False
-        while self.vivo:
-            frente = self.na_frente()
-            if frente != presa:
-                presa = bool(u.RegisterHotKey(None, 1, 0x4000, self.vk)) if frente else (u.UnregisterHotKey(None, 1), False)[1]
-            while u.PeekMessageW(ctypes.byref(msg), None, 0, 0, 1):
-                if msg.message == 0x0312:
-                    self.apertada = True
-            time.sleep(0.08)

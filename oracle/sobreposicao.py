@@ -67,6 +67,19 @@ def posicao(x, y, w, h, area):
     return max(e, min(px, d - w)), max(t, min(y - h // 3, b - h))
 
 
+def lado_do_painel(x, y, w, h, jogo):
+    """Mouse no inventário ou no baú: a janela encosta ao lado dele, sempre no mesmo lugar, sem cobrir item nenhum. None fora deles."""
+    e, t, d, b = jogo
+    painel = round((b - t) * 370 / 600)          # largura desses painéis do jogo em qualquer resolução
+    if d - e < painel * 2 + w or not e <= x <= d:
+        return None
+    if x < e + painel:
+        return e + painel, t
+    if x > d - painel:
+        return d - painel - w, t
+    return None
+
+
 def deve_sumir(mx, my, ancora, caixa):
     x, y, w, h = caixa
     dentro = x - FOLGA <= mx <= x + w + FOLGA and y - FOLGA <= my <= y + h + FOLGA
@@ -89,21 +102,36 @@ class Sobreposicao:
         self.txt.pack(fill="both", expand=True)
         self.acoes = tk.Frame(dentro, bg=fundo)
         self.acoes.pack(fill="x", padx=8, pady=(0, 8))
-        self.visivel, self.ancora = False, (0, 0)
+        self.visivel, self.ancora, self.fixa, self.segura = False, (0, 0), False, lambda: False
+        self.lado = None
         sem_foco(self.j)
+
+    def cabecalho(self, titulo, cor, apagado, fundo):
+        """Faixa de cima: nome, cotação e o X."""
+        q = tk.Frame(self.txt.master, bg=fundo)
+        q.pack(fill="x", side="top", before=self.txt)
+        tk.Label(q, text=titulo, bg=fundo, fg=cor, font=("Georgia", 9, "bold")).pack(side="left", padx=(12, 6), pady=4)
+        x = tk.Label(q, text="✕", bg=fundo, fg=apagado, font=("Segoe UI", 10, "bold"), cursor="hand2", padx=10)
+        x.pack(side="right")
+        x.bind("<Button-1>", lambda e: self.esconder())
+        self.info = tk.Label(q, bg=fundo, fg=apagado, font=("Segoe UI", 8))
+        self.info.pack(side="right", padx=4)
+        self.topo = q
 
     def mostrar(self, manter_lugar=False):
         if not manter_lugar:
             self.ancora = self.r.winfo_pointerxy()
+            jogo = area_jogo()
+            self.lado = lado_do_painel(*self.ancora, LARG, 0, jogo) if jogo else None
         x, y = self.ancora
         area = area_monitor(x, y, self.r)
         self.j.geometry(f"{LARG}x400+-10000+-10000")
         self.j.deiconify()
         self.j.update_idletasks()
         n = self.txt.count("1.0", "end-1c", "update", "ypixels")
-        alt = (n[0] if isinstance(n, tuple) else n or 0) + 24 + 20 + self.acoes.winfo_reqheight() + 14
+        alt = (n[0] if isinstance(n, tuple) else n or 0) + 24 + 20 + self.acoes.winfo_reqheight() + 14 + self.topo.winfo_reqheight()
         alt = min(alt, area[3] - area[1])
-        px, py = posicao(x, y, LARG, alt, area)
+        px, py = self.lado or posicao(x, y, LARG, alt, area)
         self.caixa = (px, py, LARG, alt)
         self.j.geometry(f"{LARG}x{alt}+{px}+{py}")
         self.j.lift()
@@ -114,13 +142,18 @@ class Sobreposicao:
     def _vigiar(self):
         if not self.visivel:
             return
-        if deve_sumir(*self.r.winfo_pointerxy(), self.ancora, self.caixa) or not jogo_na_frente():
+        mx, my = self.r.winfo_pointerxy()
+        x, y, w, h = self.caixa
+        em_cima = x <= mx <= x + w and y <= my <= y + h
+        # Fixa: só fecha no X ou no atalho. Segurando Ctrl dá tempo de levar o mouse até ela.
+        fica = self.fixa or em_cima or self.segura()
+        if not jogo_na_frente() or not fica and deve_sumir(mx, my, self.ancora, self.caixa):
             self.esconder()
         else:
             self.r.after(60, self._vigiar)
 
     def esconder(self):
-        self.visivel = False
+        self.visivel = self.fixa = False
         self.j.withdraw()
 
 

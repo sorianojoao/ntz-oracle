@@ -32,6 +32,8 @@ UTEIS = {"Scroll of Wisdom", "Orb of Transmutation", "Orb of Augmentation", "Gre
          "Regal Shard", "Transmutation Shard", "Lesser Jeweller's Orb", "Verisium"}     # ...menos o que se gasta jogando
 URL_BASE = ("https://raw.githubusercontent.com/NeverSinkDev/NeverSink-Filter-for-PoE2/main/"
             "NeverSink's%20filter%202%20-%201-REGULAR.filter")
+URL_MAPAS = URL_BASE.replace("1-REGULAR", "4-VERY-STRICT")
+BASE_MAPAS = DADOS / "neversink-mapas.filter"
 VOLUME_MIN = 3.0     # em divinos: abaixo disso quase ninguém negocia e o preço não é confiável
 CAMPANHA, MAPAS = "AreaLevel < 65", "AreaLevel >= 65"
 
@@ -180,11 +182,12 @@ def faixas_unicos(precos, validos):
 NOSSA = {"nome": "Essence Drain + Skeletons", "armas": ["Sceptres", "Wands"], "defesas": ["es"]}
 
 
-LEVE, NORMAL, FORTE = 0, 1, 2                   # o quanto o filtro esconde
+LEVE, NORMAL, FORTE, PARA_MAPAS = 0, 1, 2, 3                   # o quanto o filtro esconde
 
 
 def gerar(precos, base, build=None, forca=NORMAL):
-    """Leve: também mostra, apagado, o raro de outras builds e o único barato. Forte: some também o equipamento mágico e o ouro miúdo."""
+    """Leve: também mostra, apagado, o raro de outras builds e o único barato. Forte: some também o equipamento mágico e o ouro miúdo.
+    Mapas: o Forte sobre o Very Strict do NeverSink, e arma e armadura rara só com nível de item que alcança os melhores atributos."""
     build = build or NOSSA
     validos = nomes_validos(base)
     faixas = {"divino": [], "alto": [], "medio": [], "baixo": []}
@@ -217,7 +220,7 @@ def gerar(precos, base, build=None, forca=NORMAL):
     lixo = [n for n, p in precos["itens"].items() if n in validos and p["ex"] < LIXO and p.get("fontes") == 2 and n not in UTEIS]
     if lixo and forca != LEVE:
         topo.append(bloco(f"menos de {LIXO} Exalted", [f"BaseType == {lista(lixo)}"], None, "Hide"))
-    if forca == FORTE:
+    if forca >= FORTE:
         topo.append(bloco("ouro miudo", ['BaseType == "Gold"', "StackSize < 100"], None, "Hide"))
     armas = [f"Class == {lista(build['armas'])}"] if build["armas"] else None
     # Sem saber a arma da build, nenhuma arma é escondida.
@@ -227,12 +230,13 @@ def gerar(precos, base, build=None, forca=NORMAL):
     so_da_build = [roupa] + [c + " 0" for d, c in cond.items() if d not in build["defesas"]]   # híbrida pede atributo que a build não tem
 
     def raros(onde, forte):
-        return [*([bloco("arma rara da build", armas + ["Rarity Rare", onde], forte)] if armas else []),
+        alto = ["ItemLevel >= 75"] if forca == PARA_MAPAS and onde == MAPAS else []
+        return [*([bloco("arma rara da build", armas + ["Rarity Rare", onde] + alto, forte)] if armas else []),
                 bloco("aneis, amuletos e cintos raros", [joias, "Rarity Rare", onde], "build2"),
-                bloco("armadura rara da build", so_da_build + ["Rarity Rare", onde], "build2")]
+                bloco("armadura rara da build", so_da_build + ["Rarity Rare", onde] + alto, "build2")]
     topo += raros(CAMPANHA, "build")
     outros = [bloco("raros de outras builds", [fora, "Rarity Rare", "AreaLevel >= 4"], "resto")] if forca == LEVE else []
-    magicos = [] if forca == FORTE else [
+    magicos = [] if forca >= FORTE else [
         *([bloco("arma magica da build", armas + ["Rarity Magic", CAMPANHA], "build3")] if armas else []),
         bloco("aneis, amuletos e cintos magicos", [joias, "Rarity Magic", CAMPANHA], "build3"),
         bloco("armadura magica da build", so_da_build + ["Rarity Magic", CAMPANHA], "build3"),
@@ -334,21 +338,23 @@ def atualizar(liga="", destino=None, build=None, validade=0, forca=NORMAL):
     """Baixa preços e filtro base, gera e instala. Se algo falhar, o filtro anterior continua intacto.
     Preços mais novos que `validade` segundos são reaproveitados: trocar de build não pesa nos sites."""
     precos = carregar_precos()
-    novo = not (precos and BASE.exists() and time.time() - precos["quando"] < validade and liga in ("", precos["liga"]))
+    url, guardada = (URL_MAPAS, BASE_MAPAS) if forca == PARA_MAPAS else (URL_BASE, BASE)
+    novo = not (precos and time.time() - precos["quando"] < validade and liga in ("", precos["liga"]))
     if novo:
         ligas = ligas_atuais()
         precos = {**buscar_precos(liga or ligas[0]), "ligas": ligas}
     PRECOS.parent.mkdir(parents=True, exist_ok=True)
     try:
-        base = baixar(URL_BASE) if novo else BASE.read_text(encoding="utf8")
+        baixa = novo or not guardada.exists()
+        base = baixar(url) if baixa else guardada.read_text(encoding="utf8")
         if base.count("\nShow") < 100:
             raise ValueError("filtro base incompleto")
-        if novo:
-            gravar(BASE, base)
+        if baixa:
+            gravar(guardada, base)
     except (OSError, ValueError):
-        if not BASE.exists():
+        if not guardada.exists():
             raise
-        base = BASE.read_text(encoding="utf8")
+        base = guardada.read_text(encoding="utf8")
     if novo:
         gravar(PRECOS, json.dumps(precos, ensure_ascii=False))
     texto, n = gerar(precos, base, build, forca)

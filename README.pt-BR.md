@@ -13,7 +13,7 @@
 ## O que ele faz
 
 - **Conhece seu personagem sem você digitar.** Nome, nível, ato e passivas vêm do registro do jogo. Atributos, espírito e resistências são lidos da tela de personagem quando você aperta **F8**.
-- **Avalia itens.** Passe o mouse no item, aperte Ctrl+C e uma caixinha ao lado do mouse diz se vale trocar, e por quê.
+- **Avalia itens com uma tecla.** Passe o mouse no item, aperte **Ctrl+D** e uma janela ao lado do inventário diz se vale trocar, e por quê.
 - **Mostra preços.** Moedas, runas, essências e únicos: média do poe.ninja e do poe2scout. Para raros, um botão abre o site oficial com itens parecidos.
 - **Cria seu filtro de itens.** A cor é o valor, e roxo é a sua build. Equipamento de outras builds e únicos baratos ficam escondidos. Você escolhe entre leve, normal e forte.
 - **Avisa quando a troca derruba sua resistência.** Mostra de quanto para quanto, mesmo se o resto do item for melhor.
@@ -29,6 +29,19 @@
 
 Lê itens nos 9 idiomas do jogo. A janela está em português e inglês.
 
+## Atalhos
+
+Funcionam só com o jogo na frente, no mesmo estilo do Exiled Exchange 2. Se os dois estiverem abertos, quem abriu primeiro fica com a tecla.
+
+| Tecla | O que faz |
+|---|---|
+| Ctrl+D | Analisa o item sob o mouse. Segure Ctrl para a janela não fechar |
+| Ctrl+Alt+D | Analisa e deixa a janela fixa |
+| Shift+Espaço | Abre e fecha o painel |
+| F5 | Vai para o refúgio |
+| F7 | Recarrega o filtro de itens |
+| F8 | Lê seu personagem, com a tela **C** aberta |
+
 ## Como instalar
 
 1. Baixe `NTZ-Oracle-…-windows.zip` na [última versão](https://github.com/sorianojoao/ntz-oracle/releases/latest).
@@ -36,8 +49,8 @@ Lê itens nos 9 idiomas do jogo. A janela está em português e inglês.
 3. Deixe o jogo em **janela sem bordas**.
 4. No jogo, abra a tela de personagem (**C**) e aperte **F8**.
 5. Escolha sua build no painel. A etiqueta **NTZ** na borda esquerda do jogo abre ele.
-6. Em Opções > Jogo > Filtro de Itens, escolha **NTZ Oracle**. Quando o filtro mudar, digite `/reloaditemfilter` no chat.
-7. Opcional: clique em **Cadastrar peças** e dê Ctrl+C em cada peça que você usa, para ele comparar.
+6. Em Opções > Jogo > Filtro de Itens, escolha **NTZ Oracle**. Quando o filtro mudar, aperte **F7** no jogo.
+7. Opcional: clique em **Cadastrar peças** e dê Ctrl+D (ou Ctrl+C) em cada peça que você usa, para ele comparar.
 
 O Windows pode mostrar "O Windows protegeu o computador", porque o programa não tem assinatura paga. Confira o arquivo antes (abaixo) e depois clique em *Mais informações > Executar assim mesmo*.
 
@@ -54,11 +67,12 @@ Ou compare o SHA-256 com o arquivo `SHA256.txt` da versão.
 | Lê | Quando |
 |---|---|
 | Tela de personagem (uma foto, apagada em seguida) | Cada vez que você aperta F8 ou o botão |
-| O texto do item que você copiou | Cada Ctrl+C com o jogo na frente |
+| O texto do item que você copiou | Cada Ctrl+D ou Ctrl+C com o jogo na frente |
 | `Client.txt`, o registro que o jogo grava | Enquanto está aberto |
 | Arquivos `*.build` em Downloads | Quando chega um novo |
 
-- Nunca clica, digita ou joga por você. Nunca lê a memória nem muda arquivos do jogo.
+- Só aperta teclas quando **você** aperta um atalho, e faz uma ação por aperto: copiar o item sob o mouse ou mandar um comando no chat. Nada roda sozinho, e ele nunca clica nem joga por você.
+- Nunca lê a memória nem muda arquivos do jogo.
 - Os dados do seu personagem ficam no seu computador, em `%LOCALAPPDATA%\NTZ Oracle`.
 - A internet é usada para preços (poe.ninja, poe2scout), o filtro base (GitHub), o guia em que você clica (PoE Vault) e para ver se há versão nova (GitHub).
 
@@ -70,7 +84,7 @@ Foi feito para seguir a [política de ferramentas da GGG](https://www.pathofexil
 - Para rodar pelo código com o cálculo de dano: `python ferramentas/pegar_motor.py` (precisa do git, cerca de 40 MB).
 - Preço é média, não garantia.
 - A leitura da tela foi testada em 1080p. Em 1440p e 4K, só com imagens ampliadas. Em 720p, talvez você precise preencher as resistências.
-- Para mudar a tecla, feche o programa e edite `"tecla"` (F1 a F12) em `%LOCALAPPDATA%\NTZ Oracle\personagem.json`.
+- Para mudar um atalho, feche o programa e edite `"atalhos"`, por exemplo `{"item": "Ctrl+E", "refugio": "F6"}` (nomes: `item`, `item_fixo`, `painel`, `refugio`, `filtro`, `personagem`), em `%LOCALAPPDATA%\NTZ Oracle\personagem.json`.
 - Para remover, apague a pasta do programa e `%LOCALAPPDATA%\NTZ Oracle`.
 
 Problema ou ideia? [Abra uma issue](https://github.com/sorianojoao/ntz-oracle/issues).

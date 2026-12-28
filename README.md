@@ -13,7 +13,7 @@
 ## What it does
 
 - **Knows your character without typing.** Name, level, act and passives come from the game log. Attributes, spirit and resistances are read from the character screen when you press **F8**.
-- **Rates items.** Hover an item, press Ctrl+C, and a small box next to your mouse says swap, keep or can't equip yet, and why.
+- **Rates items with one key.** Hover an item, press **Ctrl+D**, and a window next to your inventory says swap, keep or can't equip yet, and why.
 - **Shows prices.** Currency, runes, essences and uniques: average of poe.ninja and poe2scout. For rares, one button opens the official trade site with similar items.
 - **Writes your loot filter.** Colour means value, purple means your build. Gear for other builds and cheap uniques stay hidden. You choose light, normal or strict.
 - **Warns when a swap costs you resistance.** It shows from how much to how much, even if the rest of the item is better.
@@ -29,6 +29,19 @@
 
 Reads items in 9 game languages. The window is in English and Portuguese.
 
+## Shortcuts
+
+They only work with the game in front, in the style of Exiled Exchange 2. If both are open, the one started first keeps the key.
+
+| Key | What it does |
+|---|---|
+| Ctrl+D | Checks the item under your mouse. Hold Ctrl to keep the window open |
+| Ctrl+Alt+D | Checks it and pins the window |
+| Shift+Space | Opens and closes the panel |
+| F5 | Goes to your hideout |
+| F7 | Reloads the item filter |
+| F8 | Reads your character, with the **C** screen open |
+
 ## Install
 
 1. Download `NTZ-Oracle-…-windows.zip` from the [latest release](https://github.com/sorianojoao/ntz-oracle/releases/latest).
@@ -36,8 +49,8 @@ Reads items in 9 game languages. The window is in English and Portuguese.
 3. Set the game to **Windowed Fullscreen**.
 4. In game, open the character screen (**C**) and press **F8**.
 5. Pick your build in the panel. The small **NTZ** tab on the left edge of the game opens it.
-6. In Options > Game > Item Filter, choose **NTZ Oracle**. When the filter changes, type `/reloaditemfilter` in chat.
-7. Optional: click **Add my gear** and press Ctrl+C on each piece you wear, so it can compare.
+6. In Options > Game > Item Filter, choose **NTZ Oracle**. When the filter changes, press **F7** in game.
+7. Optional: click **Add my gear** and press Ctrl+D (or Ctrl+C) on each piece you wear, so it can compare.
 
 Windows may show "Windows protected your PC", because the program has no paid signature. Check the file first (below), then *More info > Run anyway*.
 
@@ -54,11 +67,12 @@ Or compare its SHA-256 with `SHA256.txt` in the release.
 | Reads | When |
 |---|---|
 | Character screen (one picture, deleted right after) | Each time you press F8 or the button |
-| The item text you copied | Each Ctrl+C with the game in front |
+| The item text you copied | Each Ctrl+D or Ctrl+C with the game in front |
 | `Client.txt`, the log the game writes | While it is open |
 | `*.build` files in Downloads | When a new one shows up |
 
-- It never clicks, types or plays for you. It never reads game memory and never changes game files.
+- It only presses keys when **you** press a shortcut, one action per press: copy the item under your mouse or send one chat command. Nothing runs on its own, and it never clicks or plays for you.
+- It never reads game memory and never changes game files.
 - Your character data stays on your computer, in `%LOCALAPPDATA%\NTZ Oracle`.
 - Internet is used for prices (poe.ninja, poe2scout), the base filter (GitHub), the guide you click (PoE Vault) and to check for a new version (GitHub).
 
@@ -70,7 +84,7 @@ It was written to follow GGG's [third-party policy](https://www.pathofexile.com/
 - To run from source with damage: `python ferramentas/pegar_motor.py` (needs git, about 40 MB).
 - Prices are averages, not a promise.
 - Reading the character screen was tested at 1080p. For 1440p and 4K it was checked with scaled images only. At 720p, resistances may need to be filled in by hand.
-- To change the key, close the program and edit `"tecla"` (F1 to F12) in `%LOCALAPPDATA%\NTZ Oracle\personagem.json`.
+- To change the key, close the program and edit `"atalhos"`, for example `{"item": "Ctrl+E", "refugio": "F6"}` (names: `item`, `item_fixo`, `painel`, `refugio`, `filtro`, `personagem`), in `%LOCALAPPDATA%\NTZ Oracle\personagem.json`.
 - To uninstall, delete the program folder and `%LOCALAPPDATA%\NTZ Oracle`.
 
 Problem or idea? [Open an issue](https://github.com/sorianojoao/ntz-oracle/issues).
