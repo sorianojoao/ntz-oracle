@@ -10,6 +10,7 @@ import webbrowser
 
 from . import avaliador as av
 from . import baixar, builds, filtro, guia, leitor, passos, registro, tela
+from .mercado import Mercado
 from .pastas import DADOS, RAIZ, REPO, VERSAO, idioma_do_windows
 from .sobreposicao import Aviso, Botaozinho, Sobreposicao, area_jogo, jogo_na_frente
 
@@ -83,6 +84,7 @@ T = {
   "l_ler": "Ler meu personagem ({k})", "l_lendo": "Lendo...", "l_ok": "{n}, nível {v}", "l_nums": "Fogo {fogo}%   Gelo {gelo}%   Raio {raio}%   Caos {caos}%\nForça {str}   Destreza {dex}   Inteligência {int}   Espírito {espirito}",
   "l_falta": "Não consegui ler: {c}. Confira em Personagem.", "l_nao": "Não achei a tela de personagem", "l_nao_d": "Abra ela no jogo (C) e aperte {k} de novo.",
   "l_sem": "O Windows está sem o leitor de texto. Preencha em Personagem.", "l_pecas": "Falta só o equipamento: abra o painel, Cadastrar peças, e dê Ctrl+C em cada uma.",
+  "m_robo": "Se o site pedir para confirmar que você é humano, marque a caixinha. Depois ele lembra de você.",
   "r_parecidos": "Ver quanto pedem por parecidos", "p_log": "Passivas marcadas pelo registro do jogo.",
   "f_erro": "Não consegui atualizar agora.\nO filtro anterior continua valendo.\n({e})",
   "cada": "Cada um", "total": "Total ({q})", "sem_preco": "Sem preço conhecido.", "pouco": "Pouca gente negocia: preço incerto.",
@@ -154,6 +156,7 @@ T = {
   "l_ler": "Read my character ({k})", "l_lendo": "Reading...", "l_ok": "{n}, level {v}", "l_nums": "Fire {fogo}%   Cold {gelo}%   Lightning {raio}%   Chaos {caos}%\nStrength {str}   Dexterity {dex}   Intelligence {int}   Spirit {espirito}",
   "l_falta": "Could not read: {c}. Check it in Character.", "l_nao": "Character screen not found", "l_nao_d": "Open it in game (C) and press {k} again.",
   "l_sem": "Windows has no text reader installed. Fill it in Character.", "l_pecas": "Only gear is left: open the panel, Add my gear, and press Ctrl+C on each piece.",
+  "m_robo": "If the site asks you to confirm you are human, tick the box. It will remember you.",
   "r_parecidos": "See prices of similar items", "p_log": "Passives marked from the game's log.",
   "f_erro": "Could not update right now.\nThe previous filter still works.\n({e})",
   "cada": "Each", "total": "Total ({q})", "sem_preco": "No known price.", "pouco": "Rarely traded: uncertain price.",
@@ -220,6 +223,8 @@ class App:
         raiz.attributes("-alpha", op)
         self.sob = Sobreposicao(raiz, BG, OURO, op)
         self.aviso = Aviso(raiz, BG, OURO, op)
+        self.mercado = Mercado()
+        raiz.bind("<Destroy>", lambda e: e.widget is raiz and self.mercado.fechar(), add="+")
         self.log, self.avisados = None, set()
         self.pilula = Botaozinho(raiz, BG, OURO, self.alternar)
         self.aberto, self.jogo_visto, self.vivo = False, False, True
@@ -360,6 +365,17 @@ class App:
         self.r.deiconify()
         self.r.lift()
 
+    def abrir_site(self, url):
+        """A página oficial, já pesquisada, por cima do jogo."""
+        self.sob.esconder()
+        if self.aberto and area_jogo():
+            self.fechar_painel()
+        if not self.est.get("viu_trade") and area_jogo():
+            self.est["viu_trade"] = True
+            self.gravar()
+            self.aviso.mostrar([(self.t["m_robo"], OURO, ("Segoe UI", 11, "bold"))])
+        self.mercado.abrir(url)              # depois do aviso, que só aparece com o jogo na frente
+
     def fechar_painel(self):
         self.aberto = False
         if getattr(self, "dlg", None) and self.dlg.winfo_exists():
@@ -367,6 +383,7 @@ class App:
         self.r.withdraw()
 
     def acompanhar_jogo(self):
+        self.mercado.acompanhar()
         area = area_jogo()
         if area:
             self.jogo_visto = True
@@ -1101,7 +1118,7 @@ class App:
         return self.liga_pedida() or (filtro.carregar_precos() or {}).get("liga") or "Standard"
 
     def abrir_trade(self, slot):
-        webbrowser.open(guia.busca(slot, self.equipados().get(slot), self.est["perso"], self.liga(), self.est["orcamento"]))
+        self.abrir_site(guia.busca(slot, self.equipados().get(slot), self.est["perso"], self.liga(), self.est["orcamento"]))
 
     # --- cadastro rápido: cada Ctrl+C salva a peça no lugar certo
     def alternar_cadastro(self):
@@ -1258,7 +1275,7 @@ class App:
         if self.item.unico:
             self.botao_nota(pai, self.item.unico)
         if link:
-            self.botao(pai, self.t["r_parecidos"], lambda: webbrowser.open(link)).pack(side="bottom", fill="x", padx=2, pady=(4, 0))
+            self.botao(pai, self.t["r_parecidos"], lambda: self.abrir_site(link)).pack(side="bottom", fill="x", padx=2, pady=(4, 0))
         if not self.pode_usar() or self.slot_salvo():
             return                               # evita cadastrar por engano
         slots = av.slots_do_item(self.item)

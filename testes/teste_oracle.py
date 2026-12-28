@@ -518,6 +518,16 @@ Nível do Item: 17''')
         self.assertEqual(q(it((F, 25)), it((R, 25))), [("fogo", 20, -5)])
         self.assertEqual(q(it(vida), it((F, 25))), [])
 
+    def test_janela_do_trade(self):
+        from unittest import mock
+        from oracle import mercado as M
+        for area in ((0, 0, 1920, 1080), (-1080, -847, 0, 1073), (0, 0, 3840, 2160), (0, 0, 1280, 720)):
+            x, y, w, h = M.lugar(area)
+            self.assertTrue(area[0] <= x and x + w <= area[2] and area[1] <= y and y + h <= area[3], area)
+        with mock.patch.object(M, "area_jogo", return_value=None), mock.patch.object(M.webbrowser, "open") as nav:
+            M.Mercado().abrir("https://exemplo.test")            # sem o jogo aberto: navegador de sempre
+            nav.assert_called_once()
+
     def test_preco_de_venda(self):
         from oracle import filtro as F
         for ex, v in {0.4: "1 exalted", 12: "11 exalted", 210: "200 exalted", 300: "285 exalted", 2110: "10 divine", 330: "314 exalted"}.items():
