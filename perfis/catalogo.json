@@ -1,0 +1,704 @@
+[
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/druid/oracle/werewolf-leveling-build",
+"nome": "Werewolf",
+"classe": "Druid",
+"asc": "Oracle",
+"campanha": true,
+"pronta": true
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/druid/shaman/oil-barrage-leveling-build",
+"nome": "Oil Barrage",
+"classe": "Druid",
+"asc": "Shaman",
+"campanha": true,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/druid/shaman/spectre-leveling-build",
+"nome": "Spectre",
+"classe": "Druid",
+"asc": "Shaman",
+"campanha": true,
+"pronta": true
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/druid/shaman/spell-totems-leveling-guide",
+"nome": "Spell Totems",
+"classe": "Druid",
+"asc": "Shaman",
+"campanha": true,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/druid/shaman/mana-flare-build-guide",
+"nome": "Mana Flare",
+"classe": "Druid",
+"asc": "Shaman",
+"campanha": false,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/druid/shaman/oil-barrage-build-guide",
+"nome": "Oil Barrage",
+"classe": "Druid",
+"asc": "Shaman",
+"campanha": false,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/druid/shaman/rage-totems-build-guide",
+"nome": "Rage Totems",
+"classe": "Druid",
+"asc": "Shaman",
+"campanha": false,
+"pronta": true
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/druid/shaman/raging-spectre-build-guide",
+"nome": "Raging Spectre",
+"classe": "Druid",
+"asc": "Shaman",
+"campanha": false,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/druid/shaman/shred-lunar-assault-build-guide",
+"nome": "Shred Lunar Assault",
+"classe": "Druid",
+"asc": "Shaman",
+"campanha": false,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/duelist/master-at-arms/blade-plunge-leveling-guide",
+"nome": "Blade Plunge",
+"classe": "Duelist",
+"asc": "Master at Arms",
+"campanha": true,
+"pronta": true
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/huntress/amazon/twister-leveling-build",
+"nome": "Twister",
+"classe": "Huntress",
+"asc": "Amazon",
+"campanha": true,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/huntress/spirit-walker/companion-leveling-build",
+"nome": "Companion",
+"classe": "Huntress",
+"asc": "Spirit Walker",
+"campanha": true,
+"pronta": true
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/huntress/amazon/lightning-spear-build-guide",
+"nome": "Lightning Spear",
+"classe": "Huntress",
+"asc": "Amazon",
+"campanha": false,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/huntress/ritualist/ritualist-zoomancer-endgame-build",
+"nome": "Ritualist Zoomancer",
+"classe": "Huntress",
+"asc": "Ritualist",
+"campanha": false,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/huntress/spirit-walker/tamed-boss-beast-build-guide",
+"nome": "Tamed Boss Beast",
+"classe": "Huntress",
+"asc": "Spirit Walker",
+"campanha": false,
+"pronta": true
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/mercenary/gemling-legionnaire/minion-leveling-guide",
+"nome": "Minion",
+"classe": "Mercenary",
+"asc": "Gemling Legionnaire",
+"campanha": true,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/mercenary/tactician/galvanic-rounds-leveling-build",
+"nome": "Galvanic Rounds",
+"classe": "Mercenary",
+"asc": "Tactician",
+"campanha": true,
+"pronta": true
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/mercenary/witchhunter/permafrost-fragmentation-leveling-build",
+"nome": "Permafrost Fragmentation",
+"classe": "Mercenary",
+"asc": "Witchhunter",
+"campanha": true,
+"pronta": true
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/mercenary/gemling-legionnaire/grenadier-build-guide",
+"nome": "Grenadier",
+"classe": "Mercenary",
+"asc": "Gemling Legionnaire",
+"campanha": false,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/mercenary/gemling-legionnaire/unearth-minions-build-guide",
+"nome": "Unearth Minions",
+"classe": "Mercenary",
+"asc": "Gemling Legionnaire",
+"campanha": false,
+"pronta": true
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/mercenary/tactician/galvanic-shards-ballista-build-guide",
+"nome": "Galvanic Shards Ballista",
+"classe": "Mercenary",
+"asc": "Tactician",
+"campanha": false,
+"pronta": true
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/mercenary/tactician/glacial-bolt-build-guide",
+"nome": "Glacial Bolt",
+"classe": "Mercenary",
+"asc": "Tactician",
+"campanha": false,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/mercenary/tactician/stormblast-bolts-build-guide",
+"nome": "Stormblast Bolts",
+"classe": "Mercenary",
+"asc": "Tactician",
+"campanha": false,
+"pronta": true
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/monk/acolyte-of-chayula/chaos-minion-leveling-build",
+"nome": "Chaos Minion",
+"classe": "Monk",
+"asc": "Acolyte of Chayula",
+"campanha": true,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/monk/invoker/ice-strike-leveling-build",
+"nome": "Ice Strike",
+"classe": "Monk",
+"asc": "Invoker",
+"campanha": true,
+"pronta": true
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/monk/invoker/thunderstruck-monk-leveling-build",
+"nome": "Thunderstruck Monk",
+"classe": "Monk",
+"asc": "Invoker",
+"campanha": true,
+"pronta": true
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/monk/martial-artist/glacial-cascade-leveling-guide",
+"nome": "Glacial Cascade",
+"classe": "Monk",
+"asc": "Martial Artist",
+"campanha": true,
+"pronta": true
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/monk/martial-artist/staggering-palm-leveling-build",
+"nome": "Staggering Palm",
+"classe": "Monk",
+"asc": "Martial Artist",
+"campanha": true,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/monk/acolyte-of-chayula/breach-minions-build-guide",
+"nome": "Breach Minions",
+"classe": "Monk",
+"asc": "Acolyte of Chayula",
+"campanha": false,
+"pronta": true
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/monk/acolyte-of-chayula/chaos-flicker-strike-build-guide",
+"nome": "Chaos Flicker Strike",
+"classe": "Monk",
+"asc": "Acolyte of Chayula",
+"campanha": false,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/monk/acolyte-of-chayula/chaos-incinerate-build-guide",
+"nome": "Chaos Incinerate",
+"classe": "Monk",
+"asc": "Acolyte of Chayula",
+"campanha": false,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/monk/acolyte-of-chayula/infernal-legion-tamed-beast-build-guide",
+"nome": "Infernal Legion Tamed Beast",
+"classe": "Monk",
+"asc": "Acolyte of Chayula",
+"campanha": false,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/monk/invoker/ice-strike-falling-thunder-build-guide",
+"nome": "Ice Strike Falling Thunder",
+"classe": "Monk",
+"asc": "Invoker",
+"campanha": false,
+"pronta": true
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/monk/martial-artist/shattering-palm-requiem-build-guide",
+"nome": "Shattering Palm Requiem",
+"classe": "Monk",
+"asc": "Martial Artist",
+"campanha": false,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/ranger/deadeye/beginner-ranger-leveling-guide",
+"nome": "Beginner Ranger",
+"classe": "Ranger",
+"asc": "Deadeye",
+"campanha": true,
+"pronta": true
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/ranger/pathfinder/pathfinder-poisonous-concoction-leveling",
+"nome": "Pathfinder Poisonous Concoction",
+"classe": "Ranger",
+"asc": "Pathfinder",
+"campanha": true,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/ranger/pathfinder/poison-leveling-build",
+"nome": "Poison",
+"classe": "Ranger",
+"asc": "Pathfinder",
+"campanha": true,
+"pronta": true
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/ranger/pathfinder/flicker-strike-build-guide",
+"nome": "Flicker Strike",
+"classe": "Ranger",
+"asc": "Pathfinder",
+"campanha": false,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/ranger/pathfinder/pathfinder-poisonous-concoction-build",
+"nome": "Pathfinder Poisonous Concoction",
+"classe": "Ranger",
+"asc": "Pathfinder",
+"campanha": false,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/ranger/pathfinder/poison-build-guide",
+"nome": "Poison",
+"classe": "Ranger",
+"asc": "Pathfinder",
+"campanha": false,
+"pronta": true
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/shadow/infiltrator/concussive-trap-leveling-build",
+"nome": "Concussive Trap",
+"classe": "Shadow",
+"asc": "Infiltrator",
+"campanha": true,
+"pronta": true
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/shadow/infiltrator/spellcaster-leveling-guide",
+"nome": "Spellcaster",
+"classe": "Shadow",
+"asc": "Infiltrator",
+"campanha": true,
+"pronta": true
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/sorceress/chronomancer/sorceress-frostbolt-leveling",
+"nome": "Sorceress Frostbolt",
+"classe": "Sorceress",
+"asc": "Chronomancer",
+"campanha": true,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/sorceress/disciple-of-varashta/djinn-commander-leveling-build",
+"nome": "Djinn Commander",
+"classe": "Sorceress",
+"asc": "Disciple of Varashta",
+"campanha": true,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/sorceress/disciple-of-varashta/entangle-leveling-build",
+"nome": "Entangle",
+"classe": "Sorceress",
+"asc": "Disciple of Varashta",
+"campanha": true,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/sorceress/stormweaver/arc-leveling-guide",
+"nome": "Arc",
+"classe": "Sorceress",
+"asc": "Stormweaver",
+"campanha": true,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/sorceress/stormweaver/ice-nova-leveling-build",
+"nome": "Ice Nova",
+"classe": "Sorceress",
+"asc": "Stormweaver",
+"campanha": true,
+"pronta": true
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/sorceress/chronomancer/frostbolt-comet-build-guide",
+"nome": "Frostbolt Comet",
+"classe": "Sorceress",
+"asc": "Chronomancer",
+"campanha": false,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/sorceress/chronomancer/ice-nova-build-guide",
+"nome": "Ice Nova",
+"classe": "Sorceress",
+"asc": "Chronomancer",
+"campanha": false,
+"pronta": true
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/sorceress/chronomancer/sorceress-lighting-warp-conduit-build",
+"nome": "Sorceress Lighting Warp Conduit",
+"classe": "Sorceress",
+"asc": "Chronomancer",
+"campanha": false,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/sorceress/disciple-of-varashta/crit-entangle-build-guide",
+"nome": "Crit Entangle",
+"classe": "Sorceress",
+"asc": "Disciple of Varashta",
+"campanha": false,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/sorceress/stormweaver/frost-bomb-wall-build",
+"nome": "Frost Bomb Wall",
+"classe": "Sorceress",
+"asc": "Stormweaver",
+"campanha": false,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/sorceress/stormweaver/stormweaver-spark-build",
+"nome": "Stormweaver Spark",
+"classe": "Sorceress",
+"asc": "Stormweaver",
+"campanha": false,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/warrior/smith-of-kitava/beginner-warrior-leveling-guide",
+"nome": "Beginner Warrior",
+"classe": "Warrior",
+"asc": "Smith of Kitava",
+"campanha": true,
+"pronta": true
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/warrior/titan/boneshatter-leveling-build",
+"nome": "Boneshatter",
+"classe": "Warrior",
+"asc": "Titan",
+"campanha": true,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/warrior/titan/stampede-leveling-build",
+"nome": "Stampede",
+"classe": "Warrior",
+"asc": "Titan",
+"campanha": true,
+"pronta": true
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/warrior/titan/titan-summoner-leveling",
+"nome": "Titan Summoner",
+"classe": "Warrior",
+"asc": "Titan",
+"campanha": true,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/warrior/smith-of-kitava/smith-of-kitava-lightning-spear-build",
+"nome": "Smith of Kitava Lightning Spear",
+"classe": "Warrior",
+"asc": "Smith of Kitava",
+"campanha": false,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/warrior/titan/stampede-build-guide",
+"nome": "Stampede",
+"classe": "Warrior",
+"asc": "Titan",
+"campanha": false,
+"pronta": true
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/warrior/titan/titan-stampede-hammer-of-the-gods-build",
+"nome": "Titan Stampede Hammer of The Gods",
+"classe": "Warrior",
+"asc": "Titan",
+"campanha": false,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/witch/blood-mage/bonestorm-leveling-build",
+"nome": "Bonestorm",
+"classe": "Witch",
+"asc": "Blood Mage",
+"campanha": true,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/witch/blood-mage/chaos-leveling-build",
+"nome": "Chaos",
+"classe": "Witch",
+"asc": "Blood Mage",
+"campanha": true,
+"pronta": true
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/witch/blood-mage/crit-spark-leveling-build",
+"nome": "Crit Spark",
+"classe": "Witch",
+"asc": "Blood Mage",
+"campanha": true,
+"pronta": true
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/witch/blood-mage/elemental-witch-leveling-guide",
+"nome": "Elemental Witch",
+"classe": "Witch",
+"asc": "Blood Mage",
+"campanha": true,
+"pronta": true
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/witch/blood-mage/witch-detonate-dead-leveling",
+"nome": "Witch Detonate Dead",
+"classe": "Witch",
+"asc": "Blood Mage",
+"campanha": true,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/witch/infernalist/minion-leveling-build",
+"nome": "Minion",
+"classe": "Witch",
+"asc": "Infernalist",
+"campanha": true,
+"pronta": true
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/witch/lich/beginner-witch-leveling-guide",
+"nome": "Beginner Witch",
+"classe": "Witch",
+"asc": "Lich",
+"campanha": true,
+"pronta": true
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/witch/lich/minion-leveling-guide-2",
+"nome": "Minion",
+"classe": "Witch",
+"asc": "Lich",
+"campanha": true,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/witch/infernalist/infernal-legion-ignited-ground-build-guide",
+"nome": "Infernal Legion Ignited Ground",
+"classe": "Witch",
+"asc": "Infernalist",
+"campanha": false,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/witch/infernalist/infernalist-arsonists-guide",
+"nome": "Infernalist Arsonists",
+"classe": "Witch",
+"asc": "Infernalist",
+"campanha": false,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/witch/infernalist/pyromantic-pact-infusion-build-guide",
+"nome": "Pyromantic Pact Infusion",
+"classe": "Witch",
+"asc": "Infernalist",
+"campanha": false,
+"pronta": true
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/witch/infernalist/spectre-build-guide",
+"nome": "Spectre",
+"classe": "Witch",
+"asc": "Infernalist",
+"campanha": false,
+"pronta": true
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/witch/lich/comet-build-guide",
+"nome": "Comet",
+"classe": "Witch",
+"asc": "Lich",
+"campanha": false,
+"pronta": true
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/witch/lich/lich-frost-mage-endgame-build",
+"nome": "Lich Frost Mage",
+"classe": "Witch",
+"asc": "Lich",
+"campanha": false,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/witch/lich/lich-storm-mage-build",
+"nome": "Lich Storm Mage",
+"classe": "Witch",
+"asc": "Lich",
+"campanha": false,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/witch/lich/lich-thor-mjolner-build",
+"nome": "Lich Thor Mjolner",
+"classe": "Witch",
+"asc": "Lich",
+"campanha": false,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/witch/lich/lightning-warp-build-guide",
+"nome": "Lightning Warp",
+"classe": "Witch",
+"asc": "Lich",
+"campanha": false,
+"pronta": false
+},
+{
+"site": "PoE Vault",
+"url": "https://www.poe-vault.com/poe2/witch/lich/raging-spirit-lich-endgame-build",
+"nome": "Raging Spirit Lich",
+"classe": "Witch",
+"asc": "Lich",
+"campanha": false,
+"pronta": false
+}
+]

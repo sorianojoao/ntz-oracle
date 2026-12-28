@@ -1,0 +1,240 @@
+{
+  "nome": {
+    "pt": "Essence Drain + Esqueletos (campanha)",
+    "en": "Essence Drain + Skeletons (campaign)"
+  },
+  "guia": "https://www.poe-vault.com/poe2/witch/infernalist/minion-leveling-build",
+  "_nota": "Pesos = pontos por unidade. Em pesos_habilidade, o peso é multiplicado pela parte do dano que vem das habilidades ligadas com aquelas marcas. São estimativas.",
+  "margem_empate": 6,
+  "pesos": {
+    "Allies in your Presence have #% increased Cast Speed": 0.2,
+    "Allies in your Presence have #% increased Critical Hit Chance": 0.1,
+    "Allies in your Presence have #% to all Elemental Resistances": 0.2,
+    "Gain #% of Damage as Extra Chaos Damage": 0.2,
+    "Gain #% of Damage as Extra Cold Damage": 0.1,
+    "Gain #% of Damage as Extra Fire Damage": 0.1,
+    "Gain #% of Damage as Extra Lightning Damage": 0.1,
+    "#% increased Movement Speed": 2.0,
+    "# to maximum Life": 0.35,
+    "#% increased maximum Life": 3.0,
+    "# to maximum Energy Shield": 0.3,
+    "#% increased maximum Energy Shield": 0.6,
+    "# to maximum Mana": 0.1,
+    "#% increased maximum Mana": 0.6,
+    "#% increased Mana Regeneration Rate": 0.2,
+    "# Life Regeneration per second": 1.0,
+    "Gain # Life per enemy killed": 0.3,
+    "Gain # Mana per enemy killed": 0.4,
+    "# to Intelligence": 0.2,
+    "# to Strength": 0.1,
+    "# to Dexterity": 0.1,
+    "# to all Attributes": 0.4,
+    "#% increased Rarity of Items found": 0.15
+  },
+  "propriedades": {
+    "es": 0.3,
+    "spirit": 0.5,
+    "armour": 0.03,
+    "evasion": 0.03
+  },
+  "bases": {
+    "Withered Wand": 12,
+    "Rattling Sceptre": 12
+  },
+  "slots_esperados": {
+    "principal": [
+      "Wand"
+    ],
+    "secundaria": [
+      "Sceptre"
+    ]
+  },
+  "habilidades": {
+    "ed": {
+      "nome": {
+        "pt": "Dreno de Essência",
+        "en": "Essence Drain"
+      },
+      "peso": 40,
+      "marcas": [
+        "magia",
+        "caos",
+        "projetil",
+        "continuo"
+      ]
+    },
+    "contagio": {
+      "nome": {
+        "pt": "Contágio",
+        "en": "Contagion"
+      },
+      "peso": 15,
+      "marcas": [
+        "magia",
+        "caos",
+        "continuo"
+      ]
+    },
+    "seta": {
+      "nome": {
+        "pt": "Seta do Caos (da varinha)",
+        "en": "Chaos Bolt (from the wand)"
+      },
+      "peso": 10,
+      "marcas": [
+        "magia",
+        "caos",
+        "projetil"
+      ],
+      "base": "Withered Wand"
+    },
+    "desenterrar": {
+      "nome": {
+        "pt": "Desenterrar",
+        "en": "Unearth"
+      },
+      "peso": 10,
+      "marcas": [
+        "magia",
+        "fisico"
+      ]
+    },
+    "arqueiro": {
+      "nome": {
+        "pt": "Franco-atirador Descarnado",
+        "en": "Skeletal Sniper"
+      },
+      "peso": 20,
+      "marcas": [
+        "lacaio"
+      ]
+    },
+    "guerreiro": {
+      "nome": {
+        "pt": "Guerreiros esqueletos (do cetro)",
+        "en": "Skeletal Warriors (from the sceptre)"
+      },
+      "peso": 8,
+      "marcas": [
+        "lacaio"
+      ],
+      "base": "Rattling Sceptre"
+    },
+    "enxame": {
+      "nome": {
+        "pt": "Enxame Voraz",
+        "en": "Ravenous Swarm"
+      },
+      "peso": 12,
+      "marcas": [
+        "lacaio"
+      ]
+    },
+    "oferenda": {
+      "nome": {
+        "pt": "Oferenda Dolorosa",
+        "en": "Pain Offering"
+      },
+      "peso": 5,
+      "marcas": [
+        "lacaio"
+      ]
+    }
+  },
+  "pesos_habilidade": {
+    "# to Level of all Chaos Spell Skills": {
+      "v": 24,
+      "marcas": [
+        "magia",
+        "caos"
+      ]
+    },
+    "# to Level of all Spell Skills": {
+      "v": 24,
+      "marcas": [
+        "magia"
+      ]
+    },
+    "# to Level of all Physical Spell Skills": {
+      "v": 24,
+      "marcas": [
+        "magia",
+        "fisico"
+      ]
+    },
+    "# to Level of all Projectile Skills": {
+      "v": 24,
+      "marcas": [
+        "projetil"
+      ]
+    },
+    "# to Level of all Minion Skills": {
+      "v": 30,
+      "marcas": [
+        "lacaio"
+      ]
+    },
+    "#% more Spell Damage": {
+      "v": 1.6,
+      "marcas": [
+        "magia"
+      ]
+    },
+    "#% increased Spell Damage": {
+      "v": 0.8,
+      "marcas": [
+        "magia"
+      ]
+    },
+    "#% increased Chaos Damage": {
+      "v": 0.8,
+      "marcas": [
+        "magia",
+        "caos"
+      ]
+    },
+    "#% increased Damage over Time": {
+      "v": 0.8,
+      "marcas": [
+        "continuo"
+      ]
+    },
+    "#% increased Cast Speed": {
+      "v": 1.3,
+      "marcas": [
+        "magia"
+      ]
+    },
+    "Minions deal #% increased Damage": {
+      "v": 1.3,
+      "marcas": [
+        "lacaio"
+      ]
+    },
+    "Minions have #% increased maximum Life": {
+      "v": 0.5,
+      "marcas": [
+        "lacaio"
+      ]
+    },
+    "Minions have #% increased Attack and Cast Speed": {
+      "v": 1.5,
+      "marcas": [
+        "lacaio"
+      ]
+    },
+    "Allies in your Presence deal #% increased Damage": {
+      "v": 1.3,
+      "marcas": [
+        "lacaio"
+      ]
+    },
+    "Allies in your Presence have #% increased Attack Speed": {
+      "v": 1.3,
+      "marcas": [
+        "lacaio"
+      ]
+    }
+  },
+  "build": "Infernalist"
+}

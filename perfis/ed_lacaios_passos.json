@@ -1,0 +1,19 @@
+{"fonte": "https://www.poe-vault.com/poe2/witch/infernalist/minion-leveling-build",
+ "rotacao": {"pt": "Contágio → Dreno de Essência no mesmo alvo → Desenterrar em cima dos corpos", "en": "Contagion → Essence Drain on the same target → Unearth on corpses"},
+ "passos": [
+ {"id": "a1", "ato": 1, "pt": ["Comece com três gemas", "Desenterrar, Contágio e Franco-atirador Descarnado."], "en": ["Start with three gems", "Unearth, Contagion and Skeletal Sniper."]},
+ {"id": "a2", "ato": 1, "nivel": 6, "pt": ["Pegue Dreno de Essência", "Use uma gema bruta de nível 3. Vira seu dano principal junto com Contágio."], "en": ["Get Essence Drain", "Use a level 3 uncut gem. With Contagion it becomes your main damage."]},
+ {"id": "a3", "ato": 1, "pt": ["Ative Enxame Voraz", "Use a primeira gema de espírito que você ganhar (Freythorn). O resto do espírito vai em Franco-atiradores."], "en": ["Turn on Ravenous Swarm", "Use your first spirit gem (Freythorn). Remaining spirit goes to Snipers."]},
+ {"id": "b1", "ato": 2, "pt": ["Pegue Oferenda Dolorosa", "Use em chefe: gasta um Guerreiro e os outros lacaios batem mais forte."], "en": ["Get Pain Offering", "Use it on bosses: it spends one Warrior and your other minions hit harder."]},
+ {"id": "b2", "ato": 2, "nivel": 20, "areas": ["Sanctum", "G2_13"], "pt": ["Termine a Provação das Sekhemas", "Ela libera sua ascendência. Aqui dentro, evite levar golpe: apanhar gasta sua Honra."], "en": ["Finish the Trial of the Sekhemas", "It unlocks your ascendancy. Avoid getting hit in there: hits cost Honour."]},
+ {"id": "b3", "ato": 2, "nivel": 20, "pt": ["Escolha Lich → Necromantic Conduit", "Depois da Provação. Você e os lacaios batem bem mais forte enquanto sua mana estiver acima de 35%."], "en": ["Pick Lich → Necromantic Conduit", "After the Trial. You and your minions hit much harder while your mana is above 35%."]},
+ {"id": "b4", "ato": 2, "pt": ["Altar do Vale dos Titãs", "Escolha 30% mais cargas de amuleto (charm). O bônus é permanente."], "en": ["Valley of the Titans altar", "Choose 30% increased charm charges. The bonus is permanent."]},
+ {"id": "c1", "ato": 3, "pt": ["Templo do Caos: mais 2 pontos", "Pegue Soulless Form no Lich. Resolve a falta de mana."], "en": ["Temple of Chaos: 2 more points", "Take Soulless Form as Lich. It fixes your mana."]},
+ {"id": "c2", "ato": 3, "pt": ["Venom Draught", "Escolha 25% mais regeneração de mana. O bônus é permanente."], "en": ["Venom Draught", "Choose 25% increased mana regeneration. The bonus is permanent."]},
+ {"id": "c3", "ato": 3, "pt": ["Em Utzaal, capture um Vaal Guard", "O que joga granada, com a gema de Espectro. Cada um custa 32 de espírito."], "en": ["In Utzaal, bind a Vaal Guard", "The one that throws grenades, with a Spectre gem. Each costs 32 spirit."]},
+ {"id": "d1", "ato": 4, "pt": ["Troque Franco-atiradores por Vaal Guards", "Quando couberem 4 ou 5 sem desligar o Enxame Voraz."], "en": ["Swap Snipers for Vaal Guards", "Once 4 or 5 fit without turning off Ravenous Swarm."]},
+ {"id": "d2", "ato": 4, "pt": ["Eye of Hinekora: 3 tatuagens", "Pegue a resistência das três."], "en": ["Eye of Hinekora: 3 tattoos", "Take the resistance from all three."]},
+ {"id": "d3", "ato": 4, "pt": ["Tribal Medicine e Solitary Confinement", "Na primeira, Kaom's Lesson. Na segunda, recuperação dos frascos de mana."], "en": ["Tribal Medicine and Solitary Confinement", "Kaom's Lesson in the first, mana flask recovery in the second."]},
+ {"id": "e1", "ato": 5, "pt": ["Blighted Crypt: 40 de espírito", "É permanente e dá mais lacaios. Não pule."], "en": ["Blighted Crypt: 40 spirit", "Permanent, and it means more minions. Don't skip it."]},
+ {"id": "e2", "ato": 5, "pt": ["The Cisterns: 5% de vida máxima", "O bônus é permanente."], "en": ["The Cisterns: 5% maximum life", "The bonus is permanent."]}
+]}

@@ -1,0 +1,37 @@
+# Monta o programa a partir deste código quando uma tag vX.Y.Z é criada. Ninguém monta à mão.
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.11" }
+      - run: python -X utf8 testes/teste_oracle.py
+      - run: pip install pyinstaller==6.22.3
+      - run: python -m PyInstaller --noconfirm ntz_oracle.spec
+      - name: autoteste do programa pronto
+        shell: pwsh
+        run: |
+          Start-Process -Wait "dist/NTZ Oracle/NTZ Oracle.exe" -ArgumentList "--autoteste", "$pwd\teste.json"
+          $r = Get-Content teste.json -Raw -Encoding utf8 | ConvertFrom-Json
+          if ($r.idiomas.Count -ne 9 -or -not $r.roteiro -or $r.passivas -lt 1000) { exit 1 }
+          if ("v$($r.versao)" -ne $env:GITHUB_REF_NAME) { throw "versao diferente da tag" }
+      - name: zip
+        shell: pwsh
+        run: |
+          Compress-Archive "dist/NTZ Oracle" "NTZ-Oracle-$env:GITHUB_REF_NAME-windows.zip"
+          $z = Get-ChildItem NTZ-Oracle-*.zip
+          "$((Get-FileHash $z -Algorithm SHA256).Hash.ToLower())  $($z.Name)" | Out-File SHA256.txt -Encoding ascii
+      - uses: actions/attest-build-provenance@v4
+        with: { subject-path: "NTZ-Oracle-*.zip" }
+      - shell: pwsh
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release create $env:GITHUB_REF_NAME (Get-ChildItem NTZ-Oracle-*.zip).Name SHA256.txt --title "NTZ Oracle $env:GITHUB_REF_NAME" --notes-file NOTAS.md

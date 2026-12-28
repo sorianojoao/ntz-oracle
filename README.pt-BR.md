@@ -1,0 +1,79 @@
+<p align="center"><img src="recursos/icone.png" width="96" alt=""></p>
+
+# NTZ Oracle
+
+**Ajudante gratuito para Path of Exile 2.** Ele diz se um item é melhor que o seu, quanto vale e o que fazer no seu nível, e cria um filtro de itens para a *sua* build.
+
+[Read in English](README.md) · [**Baixar para Windows**](https://github.com/sorianojoao/ntz-oracle/releases/latest)
+
+| Sua build, passo a passo | Este item é melhor? | Escolha a build em um clique |
+|---|---|---|
+| ![Agora](recursos/agora-pt.png) | ![Item](recursos/item-pt.png) | ![Builds](recursos/builds-pt.png) |
+
+## O que ele faz
+
+- **Conhece seu personagem sem você digitar.** Nome, nível, ato e passivas vêm do registro do jogo. Atributos, espírito e resistências são lidos da tela de personagem quando você aperta **F8**.
+- **Avalia itens.** Passe o mouse no item, aperte Ctrl+C e uma caixinha ao lado do mouse diz se vale trocar, e por quê.
+- **Mostra preços.** Moedas, runas, essências e únicos: média do poe.ninja e do poe2scout. Para raros, um botão abre o site oficial com itens parecidos.
+- **Cria seu filtro de itens.** A cor é o valor, e roxo é a sua build. Equipamento de outras builds e únicos baratos ficam escondidos.
+- **Segue uma build.** Um clique nos guias do PoE Vault, ou exporte o arquivo `.build` de qualquer site: ele pega em Downloads.
+- **Nível por nível.** Próxima passiva, gemas que você já pode usar e o que melhorar no equipamento.
+
+Lê itens nos 9 idiomas do jogo. A janela está em português e inglês.
+
+## Como instalar
+
+1. Baixe `NTZ-Oracle-…-windows.zip` na [última versão](https://github.com/sorianojoao/ntz-oracle/releases/latest).
+2. Clique com o botão direito, **Extrair tudo**, e abra **NTZ Oracle.exe**. Não tem instalador e não precisa de Python.
+3. Deixe o jogo em **janela sem bordas**.
+4. No jogo, abra a tela de personagem (**C**) e aperte **F8**.
+5. Escolha sua build no painel. A etiqueta **NTZ** na borda esquerda do jogo abre ele.
+6. Em Opções > Jogo > Filtro de Itens, escolha **NTZ Oracle**. Quando o filtro mudar, digite `/reloaditemfilter` no chat.
+7. Opcional: clique em **Cadastrar peças** e dê Ctrl+C em cada peça que você usa, para ele comparar.
+
+O Windows pode mostrar "O Windows protegeu o computador", porque o programa não tem assinatura paga. Confira o arquivo antes (abaixo) e depois clique em *Mais informações > Executar assim mesmo*.
+
+**Confira o que você baixou.** O zip é montado pelo GitHub a partir deste código, não à mão:
+
+```
+gh attestation verify NTZ-Oracle-v1.0.0-windows.zip --repo sorianojoao/ntz-oracle
+```
+
+Ou compare o SHA-256 com o arquivo `SHA256.txt` da versão.
+
+## O que ele lê, e o que nunca faz
+
+| Lê | Quando |
+|---|---|
+| Tela de personagem (uma foto, apagada em seguida) | Cada vez que você aperta F8 ou o botão |
+| O texto do item que você copiou | Cada Ctrl+C com o jogo na frente |
+| `Client.txt`, o registro que o jogo grava | Enquanto está aberto |
+| Arquivos `*.build` em Downloads | Quando chega um novo |
+
+- Nunca clica, digita ou joga por você. Nunca lê a memória nem muda arquivos do jogo.
+- Os dados do seu personagem ficam no seu computador, em `%LOCALAPPDATA%\NTZ Oracle`.
+- A internet é usada para preços (poe.ninja, poe2scout), o filtro base (GitHub), o guia em que você clica (PoE Vault) e para ver se há versão nova (GitHub).
+
+Foi feito para seguir a [política de ferramentas da GGG](https://www.pathofexile.com/developer/docs). A GGG não aprova nem recomenda ferramentas, então usar qualquer uma é escolha sua.
+
+## Bom saber
+
+- A nota dos itens é **estimativa**, não dano exato. O DPS de arma de ataque ainda não é calculado.
+- Preço é média, não garantia.
+- A leitura da tela foi testada em 1080p. Em 1440p e 4K, só com imagens ampliadas. Em 720p, talvez você precise preencher as resistências.
+- Para mudar a tecla, feche o programa e edite `"tecla"` (F1 a F12) em `%LOCALAPPDATA%\NTZ Oracle\personagem.json`.
+- Para remover, apague a pasta do programa e `%LOCALAPPDATA%\NTZ Oracle`.
+
+Problema ou ideia? [Abra uma issue](https://github.com/sorianojoao/ntz-oracle/issues).
+
+## Rodar pelo código
+
+Python 3.11 no Windows, sem pacotes extras: `python ntz_oracle.pyw`. Testes: `python -X utf8 testes/teste_oracle.py`. Veja [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Licença
+
+Copyright © 2026 João Pedro de Carvalho Soriano. Licença [GPL-3.0](LICENSE): pode usar, estudar e mudar; quem distribuir precisa manter o crédito e publicar o código com a mesma licença.
+
+Usa dados do [filtro do NeverSink](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2), do [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2) e do [RePoE](https://github.com/repoe-fork/poe2), todos MIT, veja [licencas](licencas). A build de exemplo segue o [guia de Lollash e GhazzyTV](https://www.poe-vault.com/poe2/witch/infernalist/minion-leveling-build). Nomes e textos do jogo são da Grinding Gear Games.
+
+Não oficial. Sem vínculo com a Grinding Gear Games. *This product isn't affiliated with or endorsed by Grinding Gear Games in any way.*
