@@ -68,7 +68,7 @@ T = {
   "g_ver": "Ver no trade", "g_nota": "Baseado no nível {n} e nos números de Personagem. Mudou algo no jogo? Atualize lá.",
   "g_cad": "Faltam {n} peças. Cadastre para eu avaliar o que você usa.", "res_de": "resistência a {e}", "ou": " ou ",
   "c_ini": "CADASTRO RÁPIDO\n\nNo jogo, abra o inventário (I), passe o mouse em cada peça que você está usando e aperte Ctrl+C.\nCada uma é salva sozinha, sem clicar em nada.",
-  "c_salvo": "Salvo: {slot}", "c_faltam": "Faltam: ", "c_tudo": "Tudo cadastrado!", "c_fora": "Não salvei: esta arma não é da build.",
+  "c_salvo": "Salvo: {slot}", "c_faltam": "Faltam: ", "c_tudo": "Tudo cadastrado!", "c_fora": "Salvo: {slot}. A build pede outro tipo, mas comparo com ela.",
   "c_nid": "Não salvei: identifique o item primeiro.", "c_rep": "Este anel já está salvo. Copie o outro.",
   "espera": "Pronto! Volte para o jogo, passe o mouse em um item\ne aperte Ctrl+C.\n\nA resposta aparece ao lado do mouse.\nO botãozinho NTZ na esquerda do jogo abre este painel.", "carregando": "Carregando...",
   "troca": "TROCA! É melhor", "empate": "QUASE IGUAL", "manter": "FIQUE COM O SEU", "bloqueado": "AINDA NÃO DÁ PARA USAR",
@@ -112,7 +112,9 @@ T = {
   "f_erro": "Não consegui atualizar agora.\nO filtro anterior continua valendo.\n({e})",
   "cada": "Cada um", "total": "Total ({q})", "sem_preco": "Sem preço conhecido.", "pouco": "Pouca gente negocia: preço incerto.",
   "fonte": "{f}, {d}. Preço médio, não garantido.", "ajuda": "Melhora", "piora": "Piora", "remover": "✕",
-  "errado": "O item cadastrado em {slot} é \"{n}\",\nque não é da build. Copie o que você usa e cadastre.",
+  "n_outro": "A build pede {b}. Comparei com o que você usa hoje ({a}).", "n_contra": "CONTRA O SEU: {v}",
+  "n_perde": "Você perde: {h}", "n_mas": "MELHOR, MAS PERDE UMA HABILIDADE",
+  "n_lacaio": "Os lacaios do cetro não entram na conta de dano. Se você usa eles, fique com o seu.", "v_troca": "melhor", "v_empate": "quase igual", "v_manter": "pior",
   "d_hab": "Marque só as que você usa. A nota muda com elas.", "uma": "Marque pelo menos uma.", "salvo": "Salvo em {slot}!",
   "erro_base": "Este item não é um equipamento conhecido.", "semp": "Não avaliado nesta build", "esp": "Espírito ficaria em {v:.0f}",
   "bg": "Dá a habilidade da base", "bp": "Perde a habilidade da base", "comp": "Comparado com: {n}", "salvar": "Salvar",
@@ -163,7 +165,7 @@ T = {
   "g_ver": "Open trade", "g_nota": "Based on level {n} and the numbers in Character. Something changed in game? Update it there.",
   "g_cad": "{n} pieces missing. Add them so I can rate what you wear.", "res_de": "{e} resistance", "ou": " or ",
   "c_ini": "QUICK ADD\n\nIn game, open your inventory (I), hover each piece you are wearing and press Ctrl+C.\nEach one is saved by itself, no clicking.",
-  "c_salvo": "Saved: {slot}", "c_faltam": "Missing: ", "c_tudo": "All gear added!", "c_fora": "Not saved: this weapon isn't part of the build.",
+  "c_salvo": "Saved: {slot}", "c_faltam": "Missing: ", "c_tudo": "All gear added!", "c_fora": "Saved: {slot}. The build wants another type, but I compare with it.",
   "c_nid": "Not saved: identify the item first.", "c_rep": "This ring is already saved. Copy the other one.",
   "espera": "Ready! Go back to the game, hover an item\nand press Ctrl+C.\n\nThe answer shows up next to your mouse.\nThe small NTZ button on the left of the game opens this panel.", "carregando": "Loading...",
   "troca": "SWAP! It's better", "empate": "ABOUT THE SAME", "manter": "KEEP YOURS", "bloqueado": "CAN'T EQUIP YET",
@@ -206,7 +208,9 @@ T = {
   "f_erro": "Could not update right now.\nThe previous filter still works.\n({e})",
   "cada": "Each", "total": "Total ({q})", "sem_preco": "No known price.", "pouco": "Rarely traded: uncertain price.",
   "fonte": "{f}, {d}. Average price, not guaranteed.", "ajuda": "Improves", "piora": "Weakens", "remover": "✕",
-  "errado": "The item saved in {slot} is \"{n}\",\nwhich isn't part of the build. Copy what you wear and save it.",
+  "n_outro": "The build wants: {b}. Compared with what you use now ({a}).", "n_contra": "AGAINST YOURS: {v}",
+  "n_perde": "You lose: {h}", "n_mas": "BETTER, BUT YOU LOSE A SKILL",
+  "n_lacaio": "The sceptre's minions are not part of the damage result. If you use them, keep yours.", "v_troca": "better", "v_empate": "about the same", "v_manter": "worse",
   "d_hab": "Tick only the ones you use. The score depends on them.", "uma": "Tick at least one.", "salvo": "Saved to {slot}!",
   "erro_base": "This isn't a known piece of equipment.", "semp": "Not rated for this build", "esp": "Spirit would be {v:.0f}",
   "bg": "Grants the base's skill", "bp": "Loses the base's skill", "comp": "Compared with: {n}", "salvar": "Save",
@@ -218,6 +222,8 @@ SL = {"pt": dict(zip(av.SLOTS, ["mão principal", "mão secundária", "elmo", "p
                                "anel 1", "anel 2"])),
       "en": dict(zip(av.SLOTS, ["main hand", "off hand", "helmet", "body armour", "gloves", "boots", "belt", "amulet",
                                "ring 1", "ring 2"]))}
+TIPO = {"pt": {"Wand": "Varinha", "Staff": "Cajado", "Warstaff": "Bastão", "Sceptre": "Cetro", "Focus": "Foco", "Shield": "Escudo", "Buckler": "Broquel",
+               "Quiver": "Aljava", "Bow": "Arco", "Crossbow": "Besta", "Spear": "Lança"}, "en": {"Warstaff": "Quarterstaff"}}
 COR = {"troca": VERDE, "empate": AMAR, "manter": VERM, "bloqueado": AMAR, "sem_base": OURO, "nao_ident": AMAR, "fora": DIM}
 
 ELEM = {"pt": {"fogo": "fogo", "gelo": "gelo", "raio": "raio"}, "en": {"fogo": "fire", "gelo": "cold", "raio": "lightning"}}
@@ -851,7 +857,9 @@ class App:
             self.mostrar_item()
 
     def pode_usar(self):
-        return av.da_build(self.item, self.perfil) and not self.item.nao_identificado
+        """Copiar de novo salva a peça. Só o que é da build ou do mesmo tipo que já usa, para não salvar por engano."""
+        velha = self.equipados().get(av.slots_do_item(self.item)[0])
+        return not self.item.nao_identificado and (av.da_build(self.item, self.perfil) or bool(velha and velha.categoria == self.item.categoria))
 
     def slot_salvo(self):
         return next((s for s in av.slots_do_item(self.item) if self.est["itens"].get(s) == self.item.texto), None)
@@ -1588,7 +1596,7 @@ class App:
 
     def progresso(self, recado="", tag="mais"):
         t, ui = self.t, self.est["ui"]
-        eq = {s for s, x in self.equipados().items() if av.da_build(x, self.perfil)}
+        eq = self.equipados()
         falta = [SL[ui][s] for s in av.SLOTS if s not in eq]
         fim = (t["c_faltam"] + ", ".join(falta), "dim") if falta else (t["c_tudo"], "mais")
         self.mostrar_texto(t["c_ini"])
@@ -1605,8 +1613,6 @@ class App:
         self.item = None
         if it.nao_identificado:
             return self.progresso(t["c_nid"], "aviso")
-        if not av.da_build(it, self.perfil):
-            return self.progresso(t["c_fora"], "aviso")
         slots = av.slots_do_item(it)
         if len(slots) == 2:
             if any(self.est["itens"].get(s) == it.texto for s in slots):
@@ -1618,7 +1624,7 @@ class App:
         self.est["itens"][slot] = it.texto
         self.cadastro.append(slot)
         self.gravar()
-        self.progresso(t["c_salvo"].format(slot=f"{SL[self.est['ui']][slot]} ({it.nome})"))
+        self.progresso(t["c_salvo" if av.da_build(it, self.perfil) else "c_fora"].format(slot=f"{SL[self.est['ui']][slot]} ({it.nome})"))
 
     # --- filtro de itens: baixa em segundo plano; a janela só é mexida pela thread principal
     def renovar_precos(self):
@@ -1669,7 +1675,7 @@ class App:
         """Resposta do Path of Building para esta troca, "contando" enquanto calcula, ou None quando não dá para calcular."""
         if not (self.fase and self.fase["gemas"] and self.est.get("pegas") and self.est["perso"].get("nivel") and motor.existe()):
             return None
-        if res.veredito not in ("troca", "empate", "manter", "bloqueado") or res.slot not in motor.SLOT:
+        if not res.contra or self.item.nao_identificado or res.slot not in motor.SLOT:
             return None
         k = self.chave_real(res.slot)
         if k in self.reais:
@@ -1732,6 +1738,7 @@ class App:
         real, estimado = None if meu else self.dano_real(res), res.veredito
         if isinstance(real, dict):
             res.veredito = motor.veredito(res.veredito, real["dano"], real["vida"])
+            res.contra = motor.veredito(res.contra, real["dano"], real["vida"])
         for w in (self.txt, self.sob.txt):
             w.tag_configure("ver", foreground=COR[res.veredito], font=("Segoe UI", 17, "bold"))
         p, cai = [(t["meu"] if meu else t[res.veredito], "ver")], []
@@ -1742,6 +1749,13 @@ class App:
                 for w in (self.txt, self.sob.txt):
                     w.tag_configure("ver", foreground=AMAR, font=("Segoe UI", 14, "bold"))
             p += [(t["q_linha"].format(e=t["q_nome"][e], a=x, d=y), "perigo") for e, x, y in cai]
+        if not meu and res.veredito == "troca" and res.perde_hab and res.usa:
+            p[0] = (t["n_mas"], "ver")
+            for w in (self.txt, self.sob.txt):
+                w.tag_configure("ver", foreground=AMAR, font=("Segoe UI", 13, "bold"))
+        contra = {"bloqueado": "troca"}.get(res.contra, res.contra)
+        if not meu and res.veredito == "fora" and contra:
+            p.append((t["n_contra"].format(v=t["v_" + contra]), {"troca": "real_mais", "manter": "real_menos"}.get(contra, "sec")))
         if recado:
             p.append((recado, "mais"))
         p.append((it.nome, "nome"))
@@ -1749,9 +1763,10 @@ class App:
         if it.unico:
             p += self.linhas_preco(it.unico)
         p += self.linhas_valor(it, serve=meu or res.veredito in ("troca", "bloqueado", "sem_base"))
-        if res.cadastro_errado and res.veredito == "sem_base":
-            p.append((t["errado"].format(n=res.cadastro_errado, slot=SL[ui][res.slot]), "aviso"))
-        elif not meu and "d_" + res.veredito in t:
+        if not meu and res.usa and res.veredito not in ("fora", "nao_ident"):
+            tipo = lambda c: TIPO[ui].get(c, c)
+            p.append((t["n_outro"].format(a=tipo(res.usa), b=" / ".join(map(tipo, self.perfil["slots_esperados"].get(res.slot, []))) or "-"), "aviso"))
+        if not meu and "d_" + res.veredito in t:
             p.append((t["d_" + res.veredito].format(slot=SL[ui][res.slot]), "aviso"))
         if it.dps:
             p.append((t["d_dps"].format(n=it.dps["total"], f=it.dps["fisico"], e=it.dps["elemental"]), "sec"))
@@ -1761,7 +1776,7 @@ class App:
                 p.append((t["d_antes"].format(a=velha["total"], v=v), "mais" if v > 0 else "menos"))
         if res.faltam:
             p.append((t["falta"] + ": " + ", ".join(f"{v:.0f} {t[k]}" for k, v in res.faltam.items()), "aviso"))
-        if not meu and res.veredito in ("troca", "empate", "manter", "bloqueado"):
+        if not meu and res.contra and res.veredito != "nao_ident":
             p.append((t["comp"].format(n=eq[res.slot].nome), "dim"))
             if self.perfil.get("arma_ataque") and res.slot == "principal" and not res.dps:
                 p.append((t["b_arma"], "aviso"))
@@ -1776,6 +1791,10 @@ class App:
                 p.append((t["ajuda"] + ": " + nomes(res.ajuda), "mais"))
             if res.piora and not isinstance(real, dict):
                 p.append((t["piora"] + ": " + nomes(res.piora), "menos"))
+            if res.perde_hab and (res.usa or res.veredito == "fora"):
+                p.append((t["n_perde"].format(h=res.perde_hab), "menos"))
+                if res.usa == "Sceptre":
+                    p.append((t["n_lacaio"], "aviso"))
             if res.espirito:
                 p.append((t["esp"].format(v=self.est["perso"]["espirito"] + res.espirito), "aviso"))
         if res.veredito != "nao_ident":
@@ -1814,8 +1833,8 @@ class App:
         self.botao_valor(pai, self.item)
         if link:
             self.botao(pai, self.t["r_parecidos"], lambda: self.abrir_site(link)).pack(side="bottom", fill="x", padx=2, pady=(4, 0))
-        if not self.pode_usar() or self.slot_salvo():
-            return                               # evita cadastrar por engano
+        if self.item.nao_identificado or self.slot_salvo():
+            return
         slots = av.slots_do_item(self.item)
         for n, s in enumerate(slots, 1):
             self.botao(pai, self.t["uso"] if len(slots) == 1 else self.t[f"uso{n}"], lambda s=s: self.usar(s),

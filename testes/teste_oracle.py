@@ -129,7 +129,7 @@ class Testes(unittest.TestCase):
         self.assertEqual(av.totais(it), {"# to maximum Energy Shield": 65})
 
 
-    def test_bastao_branco_nao_serve_de_referencia(self):
+    def test_compara_com_o_que_usa_mesmo_fora_da_build(self):
         bastao = L.ler('''Classe do Item: Bastões
 Raridade: Normal
 Bastão Gótico
@@ -141,8 +141,21 @@ Requer: Nível 11, 18 Des, 9 Int
 Nível do Item: 17''')
         for w in (ARMAGEDDON, FRACA):
             r = av.avaliar(L.ler(w), {"principal": bastao}, PERSO, PERFIL)
-            self.assertEqual((r.veredito, r.cadastro_errado), ("sem_base", "Bastão Gótico"))
-        self.assertEqual(av.avaliar(bastao, {}, PERSO, PERFIL).veredito, "fora")
+            self.assertEqual((r.veredito, r.usa), ("troca", "Warstaff"))
+        r = av.avaliar(bastao, {}, PERSO, PERFIL)
+        self.assertEqual((r.veredito, r.contra), ("fora", ""))
+        # a build pede foco e o jogador usa cetro
+        lich = {**PERFIL, "slots_esperados": {"principal": ["Wand"], "secundaria": ["Focus"]},
+                "habilidades": {k: v for k, v in PERFIL["habilidades"].items() if "lacaio" not in v["marcas"]}}
+        cet = lambda n, e=100: L.ler(montar("en", "Rattling Sceptre", [("# to Level of all Minion Skills", n)], props=[("BASE_SPIRIT", e)]))
+        v = lambda novo, usa: av.avaliar(novo, {"secundaria": usa}, PERSO, lich)
+        self.assertEqual([v(cet(n), cet(2)).veredito for n in (5, 2, 0)], ["troca", "empate", "manter"])
+        r = v(cet(5), cet(1))
+        self.assertEqual((r.usa, r.perde_hab, r.ajuda), ("Sceptre", "", []))
+        foc = L.ler(montar("en", next(k for k, x in L.carregar("en")["cat"].items() if x == "Focus"), MODS))
+        self.assertIn(v(foc, cet(1)).veredito, ("troca", "empate", "manter"))      # compara, em vez de mandar cadastrar
+        r = v(cet(1, 10), foc)
+        self.assertEqual((r.veredito, r.usa), ("fora", "")); self.assertTrue(r.contra)
 
     def test_nota_depende_das_habilidades(self):
         magia = L.ler(montar("en", "Rattling Sceptre", [("# to Level of all Chaos Spell Skills", 1)]))

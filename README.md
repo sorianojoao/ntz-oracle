@@ -61,7 +61,7 @@ Windows may show "Windows protected your PC", because the program has no paid si
 **Check your download.** The installer is built by GitHub from this code, not by hand:
 
 ```
-gh attestation verify NTZ-Oracle-v1.0.1-instalador.exe --repo sorianojoao/ntz-oracle
+gh attestation verify NTZ-Oracle-v1.0.2-instalador.exe --repo sorianojoao/ntz-oracle
 ```
 
 Or compare its SHA-256 with the one in the release notes.

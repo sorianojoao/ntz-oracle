@@ -50,7 +50,9 @@ class Resultado:
     base_perdida: str = ""
     ajuda: list = field(default_factory=list)      # habilidades que melhoram
     piora: list = field(default_factory=list)
-    cadastro_errado: str = ""                     # item cadastrado que não é da build
+    usa: str = ""                                 # tipo da peça em uso, quando a build pede outro
+    contra: str = ""                              # veredito contra a peça em uso, mesmo quando o item não é da build
+    perde_hab: str = ""                           # habilidade que só a peça em uso dá
 
 
 def slots_do_item(it):
@@ -186,31 +188,44 @@ def da_build(it, perfil):
     return esp is None or it.categoria in esp
 
 
+DO_CETRO = "_cetro"                              # os lacaios que o cetro em uso dá, mesmo que a build não fale deles
+
+
+def _com_cetro(perfil, ligadas, usa):
+    if not any(x.categoria == "Sceptre" for x in usa) or any("lacaio" in x["marcas"] for x in ativas(perfil, ligadas).values()):
+        return perfil, ligadas
+    hab = {**perfil["habilidades"], DO_CETRO: {"peso": 10, "marcas": ["lacaio"]}}
+    return {**perfil, "habilidades": hab}, None if ligadas is None else [*ligadas, DO_CETRO]
+
+
 def avaliar(novo, equipados, perso, perfil, ligadas=None):
     """equipados: {slot: Item}. Devolve o melhor resultado entre os slots possíveis."""
     slots = slots_do_item(novo)
     fora = not da_build(novo, perfil)
-    # Uma arma de outra build não serve de referência: qualquer coisa ganharia dela.
-    errado = {s: x.nome for s, x in equipados.items() if not da_build(x, perfil)}
-    equipados = {s: x for s, x in equipados.items() if s not in errado}
     res = []
     for s in slots:
         usa = [equipados[s]] if s in equipados else []
         if novo.categoria in DUAS_MAOS and "secundaria" in equipados:
             usa.append(equipados["secundaria"])
-        r = comparar(novo, usa, perso, perfil, s, ligadas)
+        # A referência é sempre o que o jogador usa de verdade, seja ou não da build.
+        pf, lg = _com_cetro(perfil, ligadas, usa)
+        r = comparar(novo, usa, perso, pf, s, lg)
+        r.ajuda, r.piora = ([k for k in ks if k != DO_CETRO] for ks in (r.ajuda, r.piora))
+        r.usa = next((x.categoria for x in usa if not da_build(x, perfil)), "")
+        sem_nivel = lambda h: re.sub(r"\d+", "", h)
+        r.perde_hab = next((x.skill for x in usa if x.skill and sem_nivel(x.skill) != sem_nivel(novo.skill)), "")
         if s not in equipados:
             r.veredito = "sem_base"
-            r.cadastro_errado = errado.get(s, "")
         res.append(r)
     com_base = [r for r in res if r.veredito != "sem_base"]
     if len(com_base) < len(res):                 # falta cadastrar algum: avisa em vez de chutar
         r = next(r for r in res if r.veredito == "sem_base")
     else:
         r = max(res, key=lambda x: x.diferenca)
+    r.contra = "" if r.veredito == "sem_base" else r.veredito
     if novo.nao_identificado:
         r.veredito = "nao_ident"
-    elif fora:
+    elif fora and r.usa != novo.categoria:       # do mesmo tipo do que ele já usa: vale a comparação normal
         r.veredito = "fora"
     elif r.faltam and r.veredito in ("troca", "empate"):
         r.veredito = "bloqueado"

@@ -61,7 +61,7 @@ O Windows pode mostrar "O Windows protegeu o computador", porque o programa não
 **Confira o que você baixou.** O instalador é montado pelo GitHub a partir deste código, não à mão:
 
 ```
-gh attestation verify NTZ-Oracle-v1.0.1-instalador.exe --repo sorianojoao/ntz-oracle
+gh attestation verify NTZ-Oracle-v1.0.2-instalador.exe --repo sorianojoao/ntz-oracle
 ```
 
 Ou compare o SHA-256 com o que está no texto da versão.

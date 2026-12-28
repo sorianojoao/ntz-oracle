@@ -5,7 +5,7 @@ import sys
 from ctypes import wintypes
 from pathlib import Path
 
-VERSAO = "1.0.1"
+VERSAO = "1.0.2"
 REPO = "sorianojoao/ntz-oracle"
 RAIZ = Path(__file__).resolve().parent.parent
 if os.environ.get("NTZ_ORACLE_DADOS"):
