@@ -405,6 +405,16 @@ Nível do Item: 17''')
                     self.assertTrue(ve(b, "Stackable Currency", "Normal", area, BaseType=n), n)
         caros = {v["base"] for v in pr["unicos"].values() if v["ex"] >= 3 and v["base"] in F.nomes_validos(fb)}
         self.assertEqual([x for x in caros if not ve(b, "Rings", "Unique", BaseType=x)], [])
+        lich = {"nome": "Lich", "armas": ["Foci", "Staves", "Wands"], "defesas": ["es"]}
+        leve, forte = (S.ler(F.gerar(pr, fb, lich, k)[0]) for k in (F.LEVE, F.FORTE))
+        for area in (26, 70):
+            self.assertTrue(ve(leve, "Bows", "Rare", area)); self.assertFalse(ve(leve, "Bows", "Normal", area))
+            self.assertTrue(ve(forte, "Wands", "Rare", area)); self.assertFalse(ve(forte, "Wands", "Magic", area))
+            self.assertFalse(ve(forte, "Bows", "Rare", area))
+            for m in ("Divine Orb", "Exalted Orb", "Scroll of Wisdom"):
+                self.assertTrue(ve(forte, "Stackable Currency", "Normal", area, BaseType=m, StackSize=1), m)
+            self.assertFalse(ve(forte, "Stackable Currency", "Normal", area, BaseType="Gold", StackSize=20))
+            self.assertTrue(ve(forte, "Stackable Currency", "Normal", area, BaseType="Gold", StackSize=900))
         n = S.ler(F.gerar(pr, fb, {"nome": "?", "armas": [], "defesas": ["es", "armour", "evasion"]})[0])
         self.assertTrue(ve(n, "Bows", "Rare"))                      # build sem arma conhecida: não esconde arma
 
@@ -421,7 +431,7 @@ Nível do Item: 17''')
                     if u == F.LIGAS else "\nShow" * 120)[1]
                 F.buscar_precos = lambda liga: (pedidos.append(liga), {"liga": liga, "quando": time.time()})[1]
                 corpo = ["a"]
-                F.gerar = lambda p, b, build=None: ("#\n" * 7 + str(time.time()) + "\n" + corpo[0], {})
+                F.gerar = lambda p, b, build=None, forca=1: ("#\n" * 7 + str(time.time()) + "\n" + corpo[0], {})
                 self.assertTrue(F.atualizar(destino=d, validade=600)[1]["mudou"])
                 self.assertIn("X", pedidos)                          # liga atual, nunca a hardcore
                 n = len(pedidos)
@@ -494,6 +504,37 @@ Nível do Item: 17''')
         self.assertLess(f["value"]["min"], len(f["filters"]))
         self.assertEqual(q["filters"]["type_filters"]["filters"]["category"]["option"], "weapon.wand")
         self.assertIsNone(G.parecidos(L.ler(montar("pt", "Withered Wand", [])), "X"))
+
+    def test_queda_de_resistencia(self):
+        F, R = "#% to Fire Resistance", "#% to Lightning Resistance"
+        it = lambda *m: L.ler(montar("pt", "Iron Ring", list(m)))
+        def q(velho, novo, **p):
+            ps = {**PERSO, "nivel": 26, "fogo": 20, "raio": 20, "gelo": 20, "caos": 0, **p}
+            return av.quedas(av.comparar(novo, [velho], ps, PERFIL, "anel1"), ps, 30)
+        vida = ("# to maximum Life", 60)
+        self.assertEqual(q(it((F, 25)), it(vida)), [("fogo", 20, -5)])
+        self.assertEqual(q(it((F, 25)), it(vida), fogo=95), [])      # sobra resistência: não alarma
+        self.assertEqual(q(it((F, 25)), it((F, 23))), [])            # queda pequena
+        self.assertEqual(q(it((F, 25)), it((R, 25))), [("fogo", 20, -5)])
+        self.assertEqual(q(it(vida), it((F, 25))), [])
+
+    def test_preco_de_venda(self):
+        from oracle import filtro as F
+        for ex, v in {0.4: "1 exalted", 12: "11 exalted", 210: "200 exalted", 300: "285 exalted", 2110: "10 divine", 330: "314 exalted"}.items():
+            self.assertEqual(F.preco_de_venda(ex, {"divino": 200}), "~b/o " + v)
+
+    def test_busca_do_vendedor(self):
+        from oracle import guia as G
+        p = {**PERSO, "nivel": 26, "fogo": -10, "gelo": 0, "raio": -11}
+        for lg in L.IDIOMAS:
+            b = G.busca_vendedor(p, lg)
+            self.assertLessEqual(len(b), 50, lg)
+            rot = {k: v.casefold() for k, v in L.carregar(lg)["rotulo"].items()}
+            partes = b.strip('"').split("|")
+            self.assertGreaterEqual(len(partes), 2, (lg, b))
+            for ref, parte in zip(["#% to Lightning Resistance", "#% to Fire Resistance"], partes):
+                self.assertIn(parte, rot[ref], lg)
+                self.assertNotIn(parte, rot["#% increased Spell Damage"], lg)
 
     def test_unico_tem_preco_nos_idiomas(self):
         for lg in L.IDIOMAS:

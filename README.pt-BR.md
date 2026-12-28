@@ -15,7 +15,9 @@
 - **Conhece seu personagem sem você digitar.** Nome, nível, ato e passivas vêm do registro do jogo. Atributos, espírito e resistências são lidos da tela de personagem quando você aperta **F8**.
 - **Avalia itens.** Passe o mouse no item, aperte Ctrl+C e uma caixinha ao lado do mouse diz se vale trocar, e por quê.
 - **Mostra preços.** Moedas, runas, essências e únicos: média do poe.ninja e do poe2scout. Para raros, um botão abre o site oficial com itens parecidos.
-- **Cria seu filtro de itens.** A cor é o valor, e roxo é a sua build. Equipamento de outras builds e únicos baratos ficam escondidos.
+- **Cria seu filtro de itens.** A cor é o valor, e roxo é a sua build. Equipamento de outras builds e únicos baratos ficam escondidos. Você escolhe entre leve, normal e forte.
+- **Avisa quando a troca derruba sua resistência.** Mostra de quanto para quanto, mesmo se o resto do item for melhor.
+- **Ajuda a vender e a procurar.** Copia um preço para a nota de itens únicos e uma busca pronta para o vendedor ou o baú. Quem põe à venda é você.
 - **Segue uma build.** Um clique nos guias do PoE Vault, ou exporte o arquivo `.build` de qualquer site: ele pega em Downloads.
 - **Nível por nível.** Próxima passiva, gemas que você já pode usar e o que melhorar no equipamento.
 

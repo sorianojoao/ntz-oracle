@@ -17,7 +17,7 @@ ARQ = DADOS / "personagem.json"
 ABRIR = DADOS / "abrir"
 REPETIR = 5           # segundos para o segundo Ctrl+C contar como "estou usando"
 AUTO = True           # atualiza preços e filtro ao abrir, se tiverem mais de 6 horas
-PADRAO = {"ui": idioma_do_windows(), "opacidade": 0.88, "perfil": "ed_lacaios", "itens": {}, "orcamento": 7, "liga_manual": "", "tecla": "F8",
+PADRAO = {"ui": idioma_do_windows(), "opacidade": 0.88, "perfil": "ed_lacaios", "itens": {}, "orcamento": 7, "liga_manual": "", "tecla": "F8", "forca": filtro.NORMAL,
           "perso": {"nome": "", "nivel": 1, "str": 0, "dex": 0, "int": 0, "espirito": 0, "fogo": 0, "gelo": 0, "raio": 0, "caos": 0}}
 DO_PERSONAGEM = ("perso", "itens", "pegas", "ato", "feitos", "build", "por_build", "habilidades", "classe")     # muda junto com o personagem
 RECARREGAR = "/reloaditemfilter"                 # comando de chat do próprio jogo
@@ -75,6 +75,11 @@ T = {
   "f_copiar": "Copiar o comando", "f_mudou": "Filtro atualizado", "f_mudou_d": "Para valer, digite no chat: /reloaditemfilter",
   "liga_manual": "Liga (vazio = atual)", "v_nova": "Versão {v} disponível: baixar", "v_build": "Escolher minha build",
   "v_ola": "BEM-VINDO AO NTZ ORACLE", "v_texto": "Eu mostro se um item é melhor que o seu, quanto ele vale e o que fazer no seu nível, seguindo a build que você escolher.\n\nPara eu conhecer seu personagem, sem digitar nada:\n1.  no jogo, abra a tela de personagem (C)\n2.  aperte {k}\n\nO que eu leio:\n•  a tela de personagem, uma vez a cada {k}\n•  o item que você copia com Ctrl+C no jogo\n•  o registro do jogo (Client.txt): nível, área e passivas\n•  arquivos .build que chegam em Downloads\n\nNada disso sai do seu computador. Eu não clico, não jogo por você e não mexo no jogo.",
+  "q_titulo": "MELHOR, MAS DERRUBA RESISTÊNCIA", "q_linha": "Resistência a {e}: {a}% → {d}%", "q_nome": {"fogo": "fogo", "gelo": "gelo", "raio": "raio", "caos": "caos"},
+  "v_nota": "Copiar preço: {p}", "v_nota_d": "Para vender: ponha na aba de venda e cole esse preço na nota do item. É um pouco abaixo da média, para sair mais rápido.",
+  "v_cambio": "Para vender: use o câmbio de moedas do jogo.", "g_vend": "Copiar busca para o vendedor", "g_vend_d": "O botão abaixo copia uma busca pronta: cole no vendedor ou no baú e o que falta para você acende.", "copiado": "Copiado ✓",
+  "forca": ["Filtro: leve", "Filtro: normal", "Filtro: forte"],
+  "forca_d": ["Leve: mostra também, apagados, os raros de outras builds e os únicos baratos.", "Normal: só o que é da build ou vende.", "Forte: some também o equipamento mágico e o ouro miúdo."],
   "l_ler": "Ler meu personagem ({k})", "l_lendo": "Lendo...", "l_ok": "{n}, nível {v}", "l_nums": "Fogo {fogo}%   Gelo {gelo}%   Raio {raio}%   Caos {caos}%\nForça {str}   Destreza {dex}   Inteligência {int}   Espírito {espirito}",
   "l_falta": "Não consegui ler: {c}. Confira em Personagem.", "l_nao": "Não achei a tela de personagem", "l_nao_d": "Abra ela no jogo (C) e aperte {k} de novo.",
   "l_sem": "O Windows está sem o leitor de texto. Preencha em Personagem.", "l_pecas": "Falta só o equipamento: abra o painel, Cadastrar peças, e dê Ctrl+C em cada uma.",
@@ -141,6 +146,11 @@ T = {
   "f_copiar": "Copy the command", "f_mudou": "Filter updated", "f_mudou_d": "To apply it, type in chat: /reloaditemfilter",
   "liga_manual": "League (empty = current)", "v_nova": "Version {v} is out: download", "v_build": "Choose my build",
   "v_ola": "WELCOME TO NTZ ORACLE", "v_texto": "I tell you if an item is better than yours, what it sells for and what to do at your level, following the build you choose.\n\nTo let me know your character, without typing:\n1.  in game, open the character screen (C)\n2.  press {k}\n\nWhat I read:\n•  the character screen, once per {k} press\n•  the item you copy with Ctrl+C in game\n•  the game log (Client.txt): level, area and passives\n•  .build files that land in Downloads\n\nNone of it leaves your computer. I don't click, play for you or touch the game.",
+  "q_titulo": "BETTER, BUT COSTS RESISTANCE", "q_linha": "{e} resistance: {a}% → {d}%", "q_nome": {"fogo": "Fire", "gelo": "Cold", "raio": "Lightning", "caos": "Chaos"},
+  "v_nota": "Copy price: {p}", "v_nota_d": "To sell: put it in a for-sale tab and paste this price in the item's note. It is a bit under the average, to sell faster.",
+  "v_cambio": "To sell: use the in-game currency exchange.", "g_vend": "Copy vendor search", "g_vend_d": "The button below copies a ready search: paste it at a vendor or in your stash to light up what you are missing.", "copiado": "Copied ✓",
+  "forca": ["Filter: light", "Filter: normal", "Filter: strict"],
+  "forca_d": ["Light: also shows, dimmed, rares for other builds and cheap uniques.", "Normal: only what fits the build or sells.", "Strict: magic gear and small gold are hidden too."],
   "l_ler": "Read my character ({k})", "l_lendo": "Reading...", "l_ok": "{n}, level {v}", "l_nums": "Fire {fogo}%   Cold {gelo}%   Lightning {raio}%   Chaos {caos}%\nStrength {str}   Dexterity {dex}   Intelligence {int}   Spirit {espirito}",
   "l_falta": "Could not read: {c}. Check it in Character.", "l_nao": "Character screen not found", "l_nao_d": "Open it in game (C) and press {k} again.",
   "l_sem": "Windows has no text reader installed. Fill it in Character.", "l_pecas": "Only gear is left: open the panel, Add my gear, and press Ctrl+C on each piece.",
@@ -295,7 +305,10 @@ class App:
             self.botao(self.r, self.t["v_nova"].format(v=self.versao_nova), lambda: webbrowser.open(f"https://github.com/{REPO}/releases/latest"),
                        BG, VERDE).pack(side="bottom")
         self.botao(self.r, self.t["sair"], self.r.destroy, BG, DIM).pack(side="bottom")
-        self.botao(self.r, self.t["filtro"], self.atualizar_filtro).pack(side="bottom", fill="x", padx=12, pady=(2, 4))
+        fl = tk.Frame(self.r, bg=BG)
+        fl.pack(side="bottom", fill="x", padx=12, pady=(2, 4))
+        self.botao(fl, self.t["filtro"], self.atualizar_filtro).pack(side="left", expand=True, fill="x", padx=(0, 2))
+        self.botao(fl, self.t["forca"][self.est["forca"]], self.trocar_forca, CARD, OURO).pack(side="left", fill="x", padx=(2, 0))
         linha = tk.Frame(self.r, bg=BG)
         linha.pack(side="bottom", fill="x", padx=12, pady=(2, 0))
         self.botao(linha, self.t["agora"], self.mostrar_agora, OURO, BG).pack(side="left", expand=True, fill="x", padx=(0, 2))
@@ -312,7 +325,7 @@ class App:
 
     def estilos(self, w):
         for nome, cor, f in (("nome", OURO, ("Georgia", 12, "bold")), ("dim", DIM, ("Segoe UI", 9)),
-                             ("mais", VERDE, None), ("menos", VERM, None), ("aviso", AMAR, ("Segoe UI", 10, "bold")),
+                             ("mais", VERDE, None), ("perigo", VERM, ("Segoe UI", 11, "bold")), ("menos", VERM, None), ("aviso", AMAR, ("Segoe UI", 10, "bold")),
                              ("sec", FG, ("Segoe UI", 10, "bold")), ("peca", OURO, ("Segoe UI", 10, "bold"))):
             w.tag_configure(nome, foreground=cor, **({"font": f} if f else {}))
 
@@ -393,9 +406,32 @@ class App:
             self.acoes.configure(height=1)
         self.r.after(400, self.acompanhar_jogo)
 
-    def copiar_comando(self):
+    def copiar(self, texto, botao=None):
         self.r.clipboard_clear()
-        self.r.clipboard_append(RECARREGAR)
+        self.r.clipboard_append(texto)
+        if botao:
+            botao.configure(text=self.t["copiado"])
+
+    def copiar_comando(self):
+        self.copiar(RECARREGAR)
+
+    def trocar_forca(self):
+        self.est["forca"] = (self.est["forca"] + 1) % 3
+        self.gravar()
+        self.montar()
+        self.item, self.tela = None, "forca"
+        self.mostrar_texto(self.t["forca_d"][self.est["forca"]] + "\n\n" + self.t["f_mudou_d"])
+        self.botao(self.acoes, self.t["f_copiar"], self.copiar_comando).pack(fill="x")
+        self.atualizar_filtro(avisar=False)
+
+    def botao_nota(self, pai, ref):
+        """Único com preço confiável: copia a nota de venda. É o jogador quem põe à venda."""
+        pr = filtro.carregar_precos()
+        v = pr and pr.get("unicos", {}).get(ref)
+        if v and v["ok"]:
+            nota = filtro.preco_de_venda(v["ex"], pr)
+            b = self.botao(pai, self.t["v_nota"].format(p=nota.replace("~b/o ", "")), lambda: self.copiar(nota, b))
+            b.pack(side="bottom", fill="x", padx=2, pady=(4, 0))
 
     def conhece(self):
         """Já leu (ou o jogador preencheu) os atributos deste personagem? Todo personagem tem pelo menos 7 em cada um."""
@@ -533,6 +569,9 @@ class App:
     def receber(self, texto):
         try:
             self.item = leitor.ler(texto)
+            if self.est.get("idioma_jogo") != self.item.idioma:
+                self.est["idioma_jogo"] = self.item.idioma
+                self.gravar()
         except leitor.ErroItem as e:
             if str(e) == "base":
                 self.item = None
@@ -567,6 +606,7 @@ class App:
 
     def linhas_preco(self, ref, qtd=1):
         t, pr = self.t, filtro.carregar_precos()
+        unico = bool(pr and ref in pr.get("unicos", {}))
         v = pr and (pr["itens"].get(ref) or pr.get("unicos", {}).get(ref))
         if ref == "Exalted Orb" and pr:
             v = {"ex": 1, "ok": True}
@@ -578,6 +618,8 @@ class App:
         if not v["ok"]:
             p.append((t["pouco"], "aviso"))
         fontes = "poe.ninja + poe2scout" if v.get("fontes") == 2 else "poe.ninja" if v["ok"] else "poe.ninja / poe2scout"
+        if v["ok"]:
+            p.append((t["v_nota_d" if unico else "v_cambio"], "dim"))
         return p + [(t["fonte"].format(f=fontes, d=time.strftime("%d/%m %H:%M", time.localtime(pr["quando"]))), "dim")]
 
     def mostrar_preco(self, nome, ref, qtd):
@@ -585,6 +627,8 @@ class App:
         self.escrever(p)
         for w in self.acoes.winfo_children() + self.sob.acoes.winfo_children():
             w.destroy()
+        for pai in (self.acoes, self.sob.acoes):
+            self.botao_nota(pai, ref)
         if jogo_na_frente():
             self.escrever(p, self.sob.txt)
             self.sob.mostrar()
@@ -1022,6 +1066,12 @@ class App:
             p.append((t["g_cad"].format(n=len(av.SLOTS) - len(eq)), "aviso"))
         self.escrever(p)
         w.configure(state="normal")
+        idioma = self.est.get("idioma_jogo") or next((x.idioma for x in eq.values()), ui)
+        busca = guia.busca_vendedor(perso, idioma)
+        if busca:
+            b = self.botao(self.acoes, t["g_vend"], lambda: self.copiar(busca, b))
+            b.pack(fill="x")
+            w.insert("end", "\n\n" + t["g_vend_d"], "dim")
         for i, (s, faltas, tem) in enumerate(guia.prioridade(perso, eq)):
             if i in (0, 3):
                 w.insert("end", "\n\n" + t["g_comece" if i == 0 else "g_resto"], "sec")
@@ -1118,11 +1168,11 @@ class App:
             self.item = None
             self.mostrar_texto(self.t["baixando"])
 
-        liga = self.liga_pedida()
+        liga, forca = self.liga_pedida(), self.est["forca"]
 
         def trabalho():
             try:
-                _, n = filtro.atualizar(liga, build=self.perfil.get("filtro"), validade=600 if avisar else 6 * 3600)
+                _, n = filtro.atualizar(liga, build=self.perfil.get("filtro"), validade=600 if avisar else 6 * 3600, forca=forca)
                 r = ("f_ok", "", avisar, n["mudou"])
             except Exception as e:               # rede fora, site mudou, pasta ausente: avisa e segue
                 r = ("f_erro", str(e)[:80], avisar, False)
@@ -1144,7 +1194,14 @@ class App:
         res = av.avaliar(it, eq, self.est["perso"], self.perfil, self.est.get("habilidades"))
         for w in (self.txt, self.sob.txt):
             w.tag_configure("ver", foreground=COR[res.veredito], font=("Segoe UI", 17, "bold"))
-        p = [(t[res.veredito], "ver")]
+        p, cai = [(t[res.veredito], "ver")], []
+        if res.veredito in ("troca", "empate", "bloqueado"):
+            cai = av.quedas(res, self.est["perso"], guia.meta_res(self.est["perso"]["nivel"]))
+            if cai and res.veredito == "troca":
+                p = [(t["q_titulo"], "ver")]
+                for w in (self.txt, self.sob.txt):
+                    w.tag_configure("ver", foreground=AMAR, font=("Segoe UI", 14, "bold"))
+            p += [(t["q_linha"].format(e=t["q_nome"][e], a=x, d=y), "perigo") for e, x, y in cai]
         if recado:
             p.append((recado, "mais"))
         p.append((it.nome, "nome"))
@@ -1198,6 +1255,8 @@ class App:
         for w in pai.winfo_children():
             w.destroy()
         link = None if self.item.unico or self.item.nao_identificado else guia.parecidos(self.item, self.liga())
+        if self.item.unico:
+            self.botao_nota(pai, self.item.unico)
         if link:
             self.botao(pai, self.t["r_parecidos"], lambda: webbrowser.open(link)).pack(side="bottom", fill="x", padx=2, pady=(4, 0))
         if not self.pode_usar() or self.slot_salvo():

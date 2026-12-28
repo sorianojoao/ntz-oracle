@@ -106,6 +106,35 @@ def prioridade(perso, equipados):
     return [(s, f, s in equipados) for _, s, f in r]
 
 
+def _trecho(alvo, outros):
+    """O menor pedaço do texto que só aparece neste atributo (ou em versões dele)."""
+    resto = alvo.partition(" ")[2]               # "resistência a dano de fogo não é afetada..." também é versão de "à resistência a dano de fogo"
+    nucleo = resto if len(resto) >= 12 else alvo
+    for n in range(5, len(alvo)):
+        for i in range(len(alvo) - n + 1):
+            t = alvo[i:i + n]
+            if t == t.strip() and not any(t in o and nucleo not in o for o in outros):
+                return t
+    return alvo
+
+
+def busca_vendedor(perso, idioma, limite=50):
+    """Texto para a caixa de busca do vendedor e do baú: acende os itens com o que falta na build, no idioma do jogo.
+    Os guias divergem sobre o limite da caixa (50 ou 250 letras); com 50 serve nos dois casos."""
+    from . import leitor
+    rot = leitor.carregar(idioma)["rotulo"]
+    limpo = lambda t: max(t.replace("%", "#").replace("+", "#").replace("\n", "#").split("#"), key=len).strip().casefold()
+    refs = [av.REF_RES[e] for e in res_fracas(perso)] + [MOV]
+    refs += [q for s in ("principal", "secundaria", "amuleto") for q in QUER.get(s, []) if q != RES and de_nivel(q)] + [VIDA]
+    outros, usados, tam = [t.casefold() for t in rot.values()], [], 2
+    for q in dict.fromkeys(refs):
+        t = _trecho(limpo(rot[q]), outros) if q in rot else ""
+        if t and not set('"|()[].*+?!\\') & set(t) and tam + len(t) + bool(usados) <= limite:
+            tam += len(t) + bool(usados)
+            usados.append(t)
+    return '"' + "|".join(usados) + '"' if usados else ""
+
+
 DE_CATEGORIA = {"Wand": "weapon.wand", "Staff": "weapon.staff", "Sceptre": "weapon.sceptre", "Focus": "armour.focus", "Helmet": "armour.helmet",
                 "Body Armour": "armour.chest", "Gloves": "armour.gloves", "Boots": "armour.boots", "Belt": "accessory.belt",
                 "Amulet": "accessory.amulet", "Ring": "accessory.ring"}

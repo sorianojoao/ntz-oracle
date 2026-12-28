@@ -57,6 +57,7 @@ ESTILO = {
     "build2": _estilo(40, "255 238 140 255", "172 92 222 255", "42 13 66 245",
                       "PlayEffect Purple Temp", "MinimapIcon 1 Purple Diamond"),
     "build3": _estilo(34, "172 172 255 255", "112 92 205 255", "22 15 50 230"),
+    "resto": _estilo(30, "205 195 120 230", "95 88 50 230", "20 18 10 190"),
 }
 EQUIP = ["Amulets", "Belts", "Rings", "Body Armours", "Boots", "Gloves", "Helmets", "Sceptres", "Wands", "Staves", "Foci",
          "Bows", "Crossbows", "Quarterstaves", "Spears", "Daggers", "Talismans", "Traps", "One Hand Maces", "Two Hand Maces",
@@ -179,7 +180,11 @@ def faixas_unicos(precos, validos):
 NOSSA = {"nome": "Essence Drain + Skeletons", "armas": ["Sceptres", "Wands"], "defesas": ["es"]}
 
 
-def gerar(precos, base, build=None):
+LEVE, NORMAL, FORTE = 0, 1, 2                   # o quanto o filtro esconde
+
+
+def gerar(precos, base, build=None, forca=NORMAL):
+    """Leve: também mostra, apagado, o raro de outras builds e o único barato. Forte: some também o equipamento mágico e o ouro miúdo."""
     build = build or NOSSA
     validos = nomes_validos(base)
     faixas = {"divino": [], "alto": [], "medio": [], "baixo": []}
@@ -208,10 +213,12 @@ def gerar(precos, base, build=None):
     roupa = 'Class == "Body Armours" "Boots" "Gloves" "Helmets"'
     cond = {"es": "BaseEnergyShield", "armour": "BaseArmour", "evasion": "BaseEvasion"}
     if un.get("barato"):
-        topo.append(bloco("unico barato", ["Rarity Unique", f"BaseType == {lista(un['barato'])}"], None, "Hide"))
+        topo.append(bloco("unico barato", ["Rarity Unique", f"BaseType == {lista(un['barato'])}"], *(("resto",) if forca == LEVE else (None, "Hide"))))
     lixo = [n for n, p in precos["itens"].items() if n in validos and p["ex"] < LIXO and p.get("fontes") == 2 and n not in UTEIS]
-    if lixo:
+    if lixo and forca != LEVE:
         topo.append(bloco(f"menos de {LIXO} Exalted", [f"BaseType == {lista(lixo)}"], None, "Hide"))
+    if forca == FORTE:
+        topo.append(bloco("ouro miudo", ['BaseType == "Gold"', "StackSize < 100"], None, "Hide"))
     armas = [f"Class == {lista(build['armas'])}"] if build["armas"] else None
     # Sem saber a arma da build, nenhuma arma é escondida.
     fora = "Class == " + lista(EQUIP if armas else [c for c in EQUIP if c in ("Amulets", "Belts", "Rings", "Body Armours", "Boots",
@@ -224,15 +231,18 @@ def gerar(precos, base, build=None):
                 bloco("aneis, amuletos e cintos raros", [joias, "Rarity Rare", onde], "build2"),
                 bloco("armadura rara da build", so_da_build + ["Rarity Rare", onde], "build2")]
     topo += raros(CAMPANHA, "build")
-    cedo = [
+    outros = [bloco("raros de outras builds", [fora, "Rarity Rare", "AreaLevel >= 4"], "resto")] if forca == LEVE else []
+    magicos = [] if forca == FORTE else [
         *([bloco("arma magica da build", armas + ["Rarity Magic", CAMPANHA], "build3")] if armas else []),
         bloco("aneis, amuletos e cintos magicos", [joias, "Rarity Magic", CAMPANHA], "build3"),
         bloco("armadura magica da build", so_da_build + ["Rarity Magic", CAMPANHA], "build3"),
+    ]
+    cedo = magicos + [x.replace("AreaLevel >= 4", "AreaLevel >= 4\n\t" + CAMPANHA) for x in outros] + [
         bloco("equipamento branco", [fora, "Rarity Normal", "AreaLevel >= 4", CAMPANHA], None, "Hide"),
         # identificado passa: logo abaixo a base mostra os atributos que vendem
         bloco("equipamento de outras builds", [fora, "Rarity Magic Rare", "Identified False", "AreaLevel >= 4", CAMPANHA], None, "Hide"),
     ]
-    tarde = raros(MAPAS, "build2") + [bloco("o que sobrou de equipamento", [fora, "Rarity Normal Magic Rare", "AreaLevel >= 4"], None, "Hide")]
+    tarde = raros(MAPAS, "build2") + outros + [bloco("o que sobrou de equipamento", [fora, "Rarity Normal Magic Rare", "AreaLevel >= 4"], None, "Hide")]
     topo, cedo, tarde = "\n".join(topo), "\n".join(cedo), "\n".join(tarde)
     erros = validar("\n".join((topo, cedo, tarde)), base)
     onde = [re.search(r"^#=+\n# " + re.escape(a), base, re.M) for a in ANCORAS]
@@ -244,6 +254,15 @@ def gerar(precos, base, build=None):
     base = base[:a] + cedo + "\n" + base[a:b] + tarde + "\n" + base[b:]
     texto = topo + "\n#===== BASE NEVERSINK =====\n" + base
     return texto, {**{k: len(v) for k, v in faixas.items()}, "unicos": {k: len(v) for k, v in un.items()}}
+
+
+def preco_de_venda(ex, precos):
+    """Nota para colar no item: um pouco abaixo da média, em número inteiro, na moeda que não distorce o valor."""
+    v = ex * 0.95
+    d = v / precos["divino"]
+    if d >= 1 and abs(round(d) - d) / d <= 0.06:
+        return f"~b/o {round(d)} divine"
+    return f"~b/o {max(1, round(v))} exalted"
 
 
 def validar(meus, base):
@@ -311,7 +330,7 @@ def _sem_data(texto):
     return texto.split("\n", 8)[-1]
 
 
-def atualizar(liga="", destino=None, build=None, validade=0):
+def atualizar(liga="", destino=None, build=None, validade=0, forca=NORMAL):
     """Baixa preços e filtro base, gera e instala. Se algo falhar, o filtro anterior continua intacto.
     Preços mais novos que `validade` segundos são reaproveitados: trocar de build não pesa nos sites."""
     precos = carregar_precos()
@@ -332,7 +351,7 @@ def atualizar(liga="", destino=None, build=None, validade=0):
         base = BASE.read_text(encoding="utf8")
     if novo:
         gravar(PRECOS, json.dumps(precos, ensure_ascii=False))
-    texto, n = gerar(precos, base, build)
+    texto, n = gerar(precos, base, build, forca)
     pasta = destino or pasta_do_jogo()
     if not pasta.is_dir():
         raise FileNotFoundError(str(pasta))

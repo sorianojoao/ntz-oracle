@@ -206,6 +206,18 @@ def avaliar(novo, equipados, perso, perfil, ligadas=None):
     return r
 
 
+def quedas(res, perso, meta):
+    """Resistências que caem com a troca e ficam abaixo do necessário: [(elemento, antes, depois)]. Cair de 90 para 80 não conta."""
+    d = {ref: v for ref, v, _ in res.ganhos + res.perdas}
+    r = []
+    for k, ref in REF_RES.items():
+        antes = perso.get(k, 0)
+        depois = antes + d.get(ref, 0)
+        if min(depois, 75) <= min(antes, 75) - 5 and depois < (0 if k == XR else meta):
+            r.append((k, round(antes), round(depois)))
+    return r
+
+
 def trocar_peca(perso, antigo, novo):
     """Números do personagem depois da troca. Sem peça antiga conhecida não dá para saber a diferença: não mexe."""
     p = dict(perso)
