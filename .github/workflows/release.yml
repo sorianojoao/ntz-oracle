@@ -25,14 +25,32 @@ jobs:
           $r = Get-Content teste.json -Raw -Encoding utf8 | ConvertFrom-Json
           if ($r.idiomas.Count -ne 9 -or -not $r.roteiro -or $r.passivas -lt 1000 -or -not ($r.dano -gt 0)) { exit 1 }
           if ("v$($r.versao)" -ne $env:GITHUB_REF_NAME) { throw "versao diferente da tag" }
-      - name: zip
+      - name: instalador e zip
         shell: pwsh
         run: |
-          Compress-Archive "dist/NTZ Oracle" "NTZ-Oracle-$env:GITHUB_REF_NAME-windows.zip"
-          $z = Get-ChildItem NTZ-Oracle-*.zip
-          "$((Get-FileHash $z -Algorithm SHA256).Hash.ToLower())  $($z.Name)" | Out-File SHA256.txt -Encoding ascii
+          $v = $env:GITHUB_REF_NAME.TrimStart("v")
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc /Qp "/DVersao=$v" instalador/ntz_oracle.iss
+          if ($LASTEXITCODE) { exit 1 }
+          Compress-Archive "dist/NTZ Oracle" "NTZ-Oracle-v$v-windows.zip"
+      - name: instala, testa e remove
+        shell: pwsh
+        run: |
+          $i = (Get-ChildItem NTZ-Oracle-*-instalador.exe).FullName
+          $p = Start-Process -Wait -PassThru $i -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/DIR=$pwd\inst"
+          if ($p.ExitCode) { throw "instalador falhou" }
+          Start-Process -Wait "inst/NTZ Oracle.exe" -ArgumentList "--autoteste", "$pwd\teste2.json"
+          $r = Get-Content teste2.json -Raw -Encoding utf8 | ConvertFrom-Json
+          if (-not ($r.dano -gt 0)) { throw "programa instalado nao passou" }
+          Start-Process -Wait "inst/unins000.exe" -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES"
       - uses: actions/attest-build-provenance@v4
-        with: { subject-path: "NTZ-Oracle-*.zip" }
+        with: { subject-path: "NTZ-Oracle-*" }
       - shell: pwsh
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: gh release create $env:GITHUB_REF_NAME (Get-ChildItem NTZ-Oracle-*.zip).Name SHA256.txt --title "NTZ Oracle $env:GITHUB_REF_NAME" --notes-file NOTAS.md
+        run: |
+          $f = Get-ChildItem NTZ-Oracle-*
+          # os codigos ficam no texto da versao: um arquivo a mais contaria como download
+          $h = $f | ForEach-Object { "$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLower())  $($_.Name)" }
+          (Get-Content NOTAS.md -Raw -Encoding utf8) + "`n**SHA-256**`n``````n" + ($h -join "`n") + "`n``````n" | Out-File notas.txt -Encoding utf8
+          gh release create $env:GITHUB_REF_NAME $f.Name --title "NTZ Oracle $env:GITHUB_REF_NAME" --notes-file notas.txt

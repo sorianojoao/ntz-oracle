@@ -186,7 +186,7 @@ T = {
   "c_aqui": "Permanent bonus here: {g}", "x_forte": "Level {a} area: too strong for you", "x_fraca": "Level {a} area: too weak for you",
   "x_d": "You gain less experience here. At your level, {i} to {f} is best.",
   "m_monstros": "Monsters level {m}, you level {n}", "m_falta": "Monsters are {n} levels above you", "m_res": "Your {e} resistance is {v}% (aim for {i}%)", "m_perigoso": "DANGEROUS MAP", "m_cuidado": "BE CAREFUL WITH THIS MAP", "m_tranquilo": "SAFE MAP", "m_ident": "Identify it so I can rate it.", "m_nada": "Nothing in it usually kills.",
-  "m_nota": "I look at what kills most and at your resistances. It is a warning, not a guarantee.",
+  "m_nota": "I look at your level, your resistances and what kills most. It is a warning, not a guarantee.",
   "e_precos": "Prices", "e_busca": "Type a name:", "e_top": "MOST VALUABLE", "e_achei": "FOUND {n}", "e_nada": "Nothing with that name.", "e_sem": "I don't have prices yet. Click Update filter and prices.",
   "e_cambio": "1 Divine = {d:.0f} Exalted   ·   1 Chaos = {c:.0f} Exalted", "l_ler": "Read my character ({k})", "l_lendo": "Reading...", "l_ok": "{n}, level {v}", "l_nums": "Fire {fogo}%   Cold {gelo}%   Lightning {raio}%   Chaos {caos}%\nStrength {str}   Dexterity {dex}   Intelligence {int}   Spirit {espirito}",
   "l_falta": "Could not read: {c}. Check it in Character.", "l_nao": "Character screen not found", "l_nao_d": "Open it in game (C) and press {k} again.",

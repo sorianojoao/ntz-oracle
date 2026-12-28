@@ -4,6 +4,8 @@
 
 **Ajudante gratuito para Path of Exile 2.** Ele diz se um item é melhor que o seu, quanto vale e o que fazer no seu nível, e cria um filtro de itens para a *sua* build.
 
+[![Downloads](https://img.shields.io/github/downloads/sorianojoao/ntz-oracle/total?style=for-the-badge&label=Downloads&color=d4a94e)](https://github.com/sorianojoao/ntz-oracle/releases) [![Versão](https://img.shields.io/github/v/release/sorianojoao/ntz-oracle?style=for-the-badge&label=Vers%C3%A3o&color=2b2622)](https://github.com/sorianojoao/ntz-oracle/releases/latest) ![Gratuito](https://img.shields.io/badge/Gratuito-PolyForm%20NC-2b2622?style=for-the-badge)
+
 [Read in English](README.md) · [**Baixar para Windows**](https://github.com/sorianojoao/ntz-oracle/releases/latest)
 
 | Sua build, passo a passo | Este item é melhor? | Escolha a build em um clique |
@@ -45,8 +47,8 @@ Funcionam só com o jogo na frente, no mesmo estilo do Exiled Exchange 2. Se os 
 
 ## Como instalar
 
-1. Baixe `NTZ-Oracle-…-windows.zip` na [última versão](https://github.com/sorianojoao/ntz-oracle/releases/latest).
-2. Clique com o botão direito, **Extrair tudo**, e abra **NTZ Oracle.exe**. Não tem instalador e não precisa de Python.
+1. Baixe `NTZ-Oracle-…-instalador.exe` na [última versão](https://github.com/sorianojoao/ntz-oracle/releases/latest).
+2. Abra, aceite os termos e conclua. Não pede senha de administrador e não precisa de Python. Prefere sem instalador? Baixe o `.zip`, extraia tudo e abra **NTZ Oracle.exe**.
 3. Deixe o jogo em **janela sem bordas**.
 4. No jogo, abra a tela de personagem (**C**) e aperte **F8**.
 5. Escolha sua build no painel. A etiqueta **NTZ** na borda esquerda do jogo abre ele.
@@ -55,13 +57,13 @@ Funcionam só com o jogo na frente, no mesmo estilo do Exiled Exchange 2. Se os 
 
 O Windows pode mostrar "O Windows protegeu o computador", porque o programa não tem assinatura paga. Confira o arquivo antes (abaixo) e depois clique em *Mais informações > Executar assim mesmo*.
 
-**Confira o que você baixou.** O zip é montado pelo GitHub a partir deste código, não à mão:
+**Confira o que você baixou.** O instalador é montado pelo GitHub a partir deste código, não à mão:
 
 ```
-gh attestation verify NTZ-Oracle-v1.0.0-windows.zip --repo sorianojoao/ntz-oracle
+gh attestation verify NTZ-Oracle-v1.0.0-instalador.exe --repo sorianojoao/ntz-oracle
 ```
 
-Ou compare o SHA-256 com o arquivo `SHA256.txt` da versão.
+Ou compare o SHA-256 com o que está no texto da versão.
 
 ## O que ele lê, e o que nunca faz
 
@@ -85,8 +87,8 @@ Foi feito para seguir a [política de ferramentas da GGG](https://www.pathofexil
 - Para rodar pelo código com o cálculo de dano: `python ferramentas/pegar_motor.py` (precisa do git, cerca de 40 MB).
 - Preço é média, não garantia.
 - A leitura da tela foi testada em 1080p. Em 1440p e 4K, só com imagens ampliadas. Em 720p, talvez você precise preencher as resistências.
-- Para mudar um atalho, feche o programa e edite `"atalhos"`, por exemplo `{"item": "Ctrl+E", "refugio": "F6"}` (nomes: `item`, `item_fixo`, `painel`, `refugio`, `filtro`, `personagem`), em `%LOCALAPPDATA%\NTZ Oracle\personagem.json`.
-- Para remover, apague a pasta do programa e `%LOCALAPPDATA%\NTZ Oracle`.
+- Para mudar um atalho, feche o programa e edite `"atalhos"`, por exemplo `{"item": "Ctrl+E", "refugio": "F9"}` (nomes: `item`, `item_fixo`, `painel`, `refugio`, `restam`, `filtro`, `personagem`), em `%LOCALAPPDATA%\NTZ Oracle\personagem.json`.
+- Para remover, use Configurações do Windows > Aplicativos. Ele pergunta se você também quer apagar os dados do personagem. Se usou o zip, apague a pasta do programa e `%LOCALAPPDATA%\NTZ Oracle`.
 
 Problema ou ideia? [Abra uma issue](https://github.com/sorianojoao/ntz-oracle/issues).
 
@@ -96,7 +98,7 @@ Python 3.11 no Windows, sem pacotes extras: `python ntz_oracle.pyw`. Testes: `py
 
 ## Licença
 
-Copyright © 2026 João Pedro de Carvalho Soriano. Licença [GPL-3.0](LICENSE): pode usar, estudar e mudar; quem distribuir precisa manter o crédito e publicar o código com a mesma licença.
+Copyright © 2026 João Pedro de Carvalho Soriano. **Gratuito, e a venda é proibida.** Licença [PolyForm Noncommercial 1.0.0](LICENSE): pode usar, estudar, mudar e compartilhar sem fins comerciais, mantendo o [crédito](NOTICE.md) e a licença. Pagou por ele? Peça o dinheiro de volta e [me avise](https://github.com/sorianojoao/ntz-oracle/issues).
 
 Usa dados do [filtro do NeverSink](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2), do [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2) e do [RePoE](https://github.com/repoe-fork/poe2) e calcula o dano com o [Path of Building (PoE2)](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2), e estima o preço dos raros com os modelos do [StashSage](https://github.com/rheinze08/StashSage), todos MIT, veja [licencas](licencas). A build de exemplo segue o [guia de Lollash e GhazzyTV](https://www.poe-vault.com/poe2/witch/infernalist/minion-leveling-build). Nomes e textos do jogo são da Grinding Gear Games.
 

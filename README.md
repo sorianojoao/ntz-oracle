@@ -4,6 +4,8 @@
 
 **Free companion for Path of Exile 2.** It tells you if an item is an upgrade, what it sells for and what to do at your level, and it writes a loot filter for *your* build.
 
+[![Downloads](https://img.shields.io/github/downloads/sorianojoao/ntz-oracle/total?style=for-the-badge&label=Downloads&color=d4a94e)](https://github.com/sorianojoao/ntz-oracle/releases) [![Version](https://img.shields.io/github/v/release/sorianojoao/ntz-oracle?style=for-the-badge&label=Version&color=2b2622)](https://github.com/sorianojoao/ntz-oracle/releases/latest) ![Free](https://img.shields.io/badge/Free-PolyForm%20NC-2b2622?style=for-the-badge)
+
 [Leia em português](README.pt-BR.md) · [**Download for Windows**](https://github.com/sorianojoao/ntz-oracle/releases/latest)
 
 | Your build, step by step | Is this item better? | Pick a build in one click |
@@ -45,8 +47,8 @@ They only work with the game in front, in the style of Exiled Exchange 2. If bot
 
 ## Install
 
-1. Download `NTZ-Oracle-…-windows.zip` from the [latest release](https://github.com/sorianojoao/ntz-oracle/releases/latest).
-2. Right-click it, **Extract all**, and open **NTZ Oracle.exe**. No installer, no Python.
+1. Download `NTZ-Oracle-…-instalador.exe` from the [latest release](https://github.com/sorianojoao/ntz-oracle/releases/latest).
+2. Open it, accept the terms and finish. It does not ask for administrator rights and needs no Python. Prefer no installer? Get the `.zip`, extract it all and open **NTZ Oracle.exe**.
 3. Set the game to **Windowed Fullscreen**.
 4. In game, open the character screen (**C**) and press **F8**.
 5. Pick your build in the panel. The small **NTZ** tab on the left edge of the game opens it.
@@ -55,13 +57,13 @@ They only work with the game in front, in the style of Exiled Exchange 2. If bot
 
 Windows may show "Windows protected your PC", because the program has no paid signature. Check the file first (below), then *More info > Run anyway*.
 
-**Check your download.** The zip is built by GitHub from this code, not by hand:
+**Check your download.** The installer is built by GitHub from this code, not by hand:
 
 ```
-gh attestation verify NTZ-Oracle-v1.0.0-windows.zip --repo sorianojoao/ntz-oracle
+gh attestation verify NTZ-Oracle-v1.0.0-instalador.exe --repo sorianojoao/ntz-oracle
 ```
 
-Or compare its SHA-256 with `SHA256.txt` in the release.
+Or compare its SHA-256 with the one in the release notes.
 
 ## What it reads, and what it never does
 
@@ -85,8 +87,8 @@ It was written to follow GGG's [third-party policy](https://www.pathofexile.com/
 - To run from source with damage: `python ferramentas/pegar_motor.py` (needs git, about 40 MB).
 - Prices are averages, not a promise.
 - Reading the character screen was tested at 1080p. For 1440p and 4K it was checked with scaled images only. At 720p, resistances may need to be filled in by hand.
-- To change the key, close the program and edit `"atalhos"`, for example `{"item": "Ctrl+E", "refugio": "F6"}` (names: `item`, `item_fixo`, `painel`, `refugio`, `filtro`, `personagem`), in `%LOCALAPPDATA%\NTZ Oracle\personagem.json`.
-- To uninstall, delete the program folder and `%LOCALAPPDATA%\NTZ Oracle`.
+- To change the key, close the program and edit `"atalhos"`, for example `{"item": "Ctrl+E", "refugio": "F9"}` (names: `item`, `item_fixo`, `painel`, `refugio`, `restam`, `filtro`, `personagem`), in `%LOCALAPPDATA%\NTZ Oracle\personagem.json`.
+- To uninstall, use Windows Settings > Apps. It asks if you also want to delete your character data. If you used the zip, delete the program folder and `%LOCALAPPDATA%\NTZ Oracle`.
 
 Problem or idea? [Open an issue](https://github.com/sorianojoao/ntz-oracle/issues).
 
@@ -96,7 +98,7 @@ Python 3.11 on Windows, no packages needed: `python ntz_oracle.pyw`. Tests: `pyt
 
 ## License
 
-Copyright © 2026 João Pedro de Carvalho Soriano. Licensed under [GPL-3.0](LICENSE): you may use, study and change it; if you distribute it, keep the credit and publish your source under the same license.
+Copyright © 2026 João Pedro de Carvalho Soriano. **Free, and selling it is forbidden.** Licensed under [PolyForm Noncommercial 1.0.0](LICENSE): you may use, study, change and share it for noncommercial purposes, keeping the [credit](NOTICE.md) and the license. Paid for it? Ask for your money back and [tell me](https://github.com/sorianojoao/ntz-oracle/issues).
 
 Uses data from [NeverSink's filter](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2), [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2) and [RePoE](https://github.com/repoe-fork/poe2) and calculates damage with [Path of Building (PoE2)](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2), and estimates rare item prices with the models from [StashSage](https://github.com/rheinze08/StashSage), all MIT, see [licencas](licencas). The sample build follows the [guide by Lollash and GhazzyTV](https://www.poe-vault.com/poe2/witch/infernalist/minion-leveling-build). Game names and text belong to Grinding Gear Games.
 

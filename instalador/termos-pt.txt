@@ -1,0 +1,27 @@
+﻿NTZ ORACLE - TERMOS DE USO
+
+Copyright (c) 2026 João Pedro de Carvalho Soriano
+
+1. É GRÁTIS, E A VENDA É PROIBIDA
+O NTZ Oracle é gratuito. Você não pode vender, alugar, cobrar pelo acesso, colocar em pacote pago nem usar o programa para fins comerciais. Se alguém cobrou de você por ele, peça o dinheiro de volta e avise em github.com/sorianojoao/ntz-oracle/issues.
+
+2. O QUE VOCÊ PODE FAZER
+Usar para jogar, copiar, estudar, mudar e compartilhar de graça, mantendo o crédito do autor e estes termos. A licença completa é a PolyForm Noncommercial 1.0.0, no arquivo LICENSE. Se este resumo e a licença forem diferentes, vale a licença.
+
+3. PARTES DE OUTROS PROJETOS
+O programa usa partes de projetos com licença própria (MIT), que continuam valendo para essas partes. Os textos estão na pasta "licencas".
+
+4. NÃO É OFICIAL
+O NTZ Oracle não tem vínculo com a Grinding Gear Games e não é aprovado por ela. Path of Exile, nomes, textos e imagens do jogo pertencem à Grinding Gear Games.
+
+5. RISCO É SEU
+O programa foi feito para seguir a política de ferramentas da Grinding Gear Games: ele não lê a memória do jogo, não joga por você e só manda uma ação quando você aperta uma tecla. Mesmo assim, a empresa pode mudar as regras e não autoriza ferramentas. Usar é decisão e responsabilidade sua.
+
+6. PREÇOS E CÁLCULOS SÃO ESTIMATIVAS
+Preço, dano e avisos ajudam a decidir, mas podem errar.
+
+7. SEUS DADOS
+Os dados do personagem ficam no seu computador, em %LOCALAPPDATA%\NTZ Oracle. O programa lê o registro do jogo (Client.txt), o item que você copia, a tela do personagem quando você pede e arquivos .build em Downloads. A internet é usada para baixar preços, filtro e guias e para ver se há versão nova.
+
+8. SEM GARANTIA
+O programa é entregue como está, sem garantia. Até onde a lei permite, o autor não responde por danos causados pelo uso.
