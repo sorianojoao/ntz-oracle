@@ -31,6 +31,47 @@ class Item:
     corrompido: bool = False
     texto: str = ""
     unico: str = ""      # nome em inglês, se for único conhecido
+    raridade: str = ""   # "magico" | "raro" | "" (outras)
+    afixos: list = field(default_factory=list)    # [("p" | "s", nível, [linhas])], do texto detalhado; nível 1 é o melhor
+    dps: dict = field(default_factory=dict)       # armas de ataque: {"fisico", "elemental", "total"}
+
+
+VAGAS = {"magico": 1, "raro": 3}                 # prefixos e sufixos que cabem em cada raridade
+DANOS = ("PHYSICAL_DAMAGE", "ELEMENTAL_DAMAGE", "FIRE_DAMAGE", "COLD_DAMAGE", "LIGHTNING_DAMAGE")
+
+
+def vagas(it):
+    """(prefixos, sufixos) livres, ou None quando o texto não diz ou o item não aceita mais nada."""
+    if it.corrompido or it.nao_identificado or not it.afixos or it.raridade not in VAGAS:
+        return None
+    n = VAGAS[it.raridade]
+    return tuple(max(0, n - sum(a[0] == t for a in it.afixos)) for t in "ps")
+
+
+def _afixo(s, linha):
+    """("p" | "s", nível) da linha "{ Modificador de Prefixo "Caótico"(Nível: 4) }", ou None."""
+    l = _limpa(linha.split('"')[0])
+    for tipo, chaves in (("p", ("PREFIX_MODIFIER", "VEILED_PREFIX")), ("s", ("SUFFIX_MODIFIER", "VEILED_SUFFIX"))):
+        if any(s.get(k) and _limpa(s[k]).split(" :")[0] in l for k in chaves):
+            m = s.get("TIER") and re.search(re.escape(_limpa(s["TIER"])) + r"\s*(\d+)", _limpa(linha))
+            return tipo, int(m[1]) if m else 0
+    return None
+
+
+def _dps(s, linhas):
+    """Dano por segundo mostrado no topo da arma. Vazio em cajado, varinha e outras que não atacam."""
+    vel, soma = 0, {"fisico": 0, "elemental": 0}
+    for l in linhas:
+        if s.get("ATTACK_SPEED") and l.startswith(s["ATTACK_SPEED"].rstrip()):
+            m = re.search(r"\d+(?:[.,]\d+)?", l[len(s["ATTACK_SPEED"].rstrip()):])
+            vel = _num(m[0]) if m else 0
+        k = next((k for k in DANOS if s.get(k) and l.startswith(s[k].rstrip())), None)
+        if k:
+            faixas = re.findall(r"(\d+)\s*[-\u2013]\s*(\d+)", l[len(s[k].rstrip()):])
+            soma["fisico" if k == DANOS[0] else "elemental"] += sum((int(a) + int(b)) / 2 for a, b in faixas)
+    r = {k: v * vel for k, v in soma.items()}
+    total = sum(r.values())
+    return {**r, "total": total} if total else {}
 
 
 class ErroItem(Exception):
@@ -150,11 +191,20 @@ def ler(texto):
     unico = linhas[i].endswith(s.get("RARITY_UNIQUE", "\0"))
     if unico:
         it.unico = d["unicos"].get(cab[0], "")
+    raro = linhas[i][len(s["RARITY"].rstrip()):].strip()
+    it.raridade = {s.get("RARITY_MAGIC"): "magico", s.get("RARITY_RARE"): "raro"}.get(raro, "")
     resto = linhas[j:]
-    k = 0
+    it.dps = _dps(s, resto)
+    k, dono = 0, None                            # dono: o prefixo ou sufixo a que as próximas linhas pertencem
     while k < len(resto):
         l = resto[k]
         k += 1
+        if l and l[0] == "{" or SEP.match(l):
+            a = _afixo(s, l) if l[0] == "{" else None
+            dono = (*a, []) if a else None
+            if a:
+                it.afixos.append(dono)
+            continue
         if not l or SEP.match(l) or l[0] in "{(（" or l in fixas:
             continue
         if l == s.get("CORRUPTED"):
@@ -186,6 +236,8 @@ def ler(texto):
             r = atributo(d, "\n".join([l] + resto[k: k + n - 1]))
             if r:
                 it.mods[r[0]] = it.mods.get(r[0], 0) + r[1]
+                if dono:
+                    dono[2].append(FAIXA.sub("", " ".join([l] + resto[k: k + n - 1])).replace("\u3164", "").strip())
                 k += n - 1
                 break
         else:

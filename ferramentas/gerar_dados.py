@@ -9,7 +9,8 @@ KEYS = ["ITEM_CLASS", "RARITY", "REQUIRES", "BASE_SPIRIT", "GRANTS_SKILL", "ENER
         "RUNIC_WARD", "BLOCK_CHANCE", "ITEM_LEVEL", "SOCKETS", "QUALITY", "CORRUPTED", "PRICE_NOTE", "CANNOT_USE_ITEM",
         "MIRRORED", "FRACTURED_ITEM", "SANCTIFIED", "UNSCALABLE_VALUE", "RARITY_UNIQUE", "PHYSICAL_DAMAGE",
         "ELEMENTAL_DAMAGE", "LIGHTNING_DAMAGE", "COLD_DAMAGE", "FIRE_DAMAGE", "CRIT_CHANCE", "ATTACK_SPEED",
-        "CHARM_SLOTS", "RELOAD_SPEED", "STACK_SIZE"]
+        "CHARM_SLOTS", "RELOAD_SPEED", "STACK_SIZE", "RARITY_MAGIC", "RARITY_RARE", "PREFIX_MODIFIER", "SUFFIX_MODIFIER",
+        "VEILED_PREFIX", "VEILED_SUFFIX", "CHAOS_DAMAGE"]
 CATS = {"Wand", "Sceptre", "Focus", "Staff", "Shield", "Buckler", "CrestShield", "Targe", "Helmet", "Body Armour",
         "Gloves", "Boots", "Belt", "Amulet", "Ring", "Bow", "Crossbow", "Quiver", "Dagger", "Flail", "Spear",
         "Talisman", "One Hand Axe", "One Hand Mace", "One Hand Sword", "Two Hand Axe", "Two Hand Mace",
@@ -35,6 +36,9 @@ def main(src):
             m = re.search(rf"^  {k}: (?:/(.*)/|'(.*)'),$", js, re.M)
             if m:
                 s[k] = m[1].replace("(?<", "(?P<") if m[1] else "^" + re.escape(m[2])
+        m = re.search(r"\\\(([^()\\]*)\(\?<tier>", js)      # "(Tier: 4)" na linha que descreve o atributo
+        if m:
+            s["TIER"] = m[1].strip()
         stats = []
         for o in rows(src / f"{lg}-stats.ndjson"):
             group = o.get("stats", [o])

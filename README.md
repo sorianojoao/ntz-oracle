@@ -18,6 +18,10 @@
 - **Writes your loot filter.** Colour means value, purple means your build. Gear for other builds and cheap uniques stay hidden. You choose light, normal or strict.
 - **Warns when a swap costs you resistance.** It shows from how much to how much, even if the rest of the item is better.
 - **Searches similar items without leaving the game.** One click opens the official trade page in a window over the game, with the search already filled in. Oracle reads nothing from it.
+- **Shows the tier of each modifier** and how many prefixes and suffixes still fit. For attack weapons, it compares damage per second.
+- **Reminds you of the permanent campaign bonuses** in all six acts. Passive points are ticked from the game log; the others take one click.
+- **Warns when an area does not fit your level** and when a waystone is dangerous for your resistances.
+- **Looks up prices by name**, without having the item.
 - **Helps you sell and search.** It copies a price for the note of unique items and a ready search for vendors or your stash. You do the listing.
 - **Follows a build.** One click for PoE Vault guides, or export a `.build` file from any site: it is picked up from Downloads.
 - **Level by level.** Next passive, gems you can use now, what to fix in your gear.

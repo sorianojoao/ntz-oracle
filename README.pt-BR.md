@@ -18,6 +18,10 @@
 - **Cria seu filtro de itens.** A cor é o valor, e roxo é a sua build. Equipamento de outras builds e únicos baratos ficam escondidos. Você escolhe entre leve, normal e forte.
 - **Avisa quando a troca derruba sua resistência.** Mostra de quanto para quanto, mesmo se o resto do item for melhor.
 - **Pesquisa itens parecidos sem sair do jogo.** Um clique abre a página oficial de trade numa janela por cima do jogo, já com a pesquisa feita. O Oracle não lê nada dela.
+- **Mostra a qualidade de cada atributo** e quantos prefixos e sufixos ainda cabem no item. Em armas de ataque, compara o dano por segundo.
+- **Lembra os bônus permanentes da campanha** nos seis atos. Os pontos de passiva são marcados sozinhos pelo registro do jogo; os outros, com um clique.
+- **Avisa quando a área não combina com o seu nível** e quando uma pedra-guia (mapa) é perigosa para as suas resistências.
+- **Consulta preços pelo nome**, sem precisar do item na mão.
 - **Ajuda a vender e a procurar.** Copia um preço para a nota de itens únicos e uma busca pronta para o vendedor ou o baú. Quem põe à venda é você.
 - **Segue uma build.** Um clique nos guias do PoE Vault, ou exporte o arquivo `.build` de qualquer site: ele pega em Downloads.
 - **Nível por nível.** Próxima passiva, gemas que você já pode usar e o que melhorar no equipamento.

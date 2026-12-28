@@ -297,7 +297,7 @@ Nível do Item: 17''')
         b = "2026/12/27 11:56:08 1 a [INFO Client 1] "
         a.write_text(b + ": Testador (Bruxa) chegou ao nível 24\n" + b + 'Generating level 22 area "G2_13" with seed 1\n', encoding="utf8")
         r = R.Registro(a, "Testador")
-        self.assertEqual(r.ler(), [("nivel", 24), ("area", "G2_13")]); self.assertEqual(r.ler(), [])
+        self.assertEqual(r.ler(), [("nivel", 24), ("nivel_area", 22), ("area", "G2_13")]); self.assertEqual(r.ler(), [])
         with a.open("a", encoding="utf8") as f:
             f.write(b + ": Outro (Bruxa) chegou ao nível 90\n" + b + "#Fulano: : Testador (Bruxa) chegou ao nível 99\n"
                     + b + ": Testador (Witch) is now lev"); f.flush()
@@ -305,7 +305,7 @@ Nível do Item: 17''')
             f.write("el 25\n"); f.flush()
             self.assertEqual(r.ler(), [("nivel", 25)])
         a.write_text(b + 'Generating level 33 area "G3_1" with seed 1\n', encoding="utf8")
-        self.assertEqual(r.ler(), [("area", "G3_1")]); self.assertEqual((R.ato("G3_1"), R.ato("Sanctum_1")), (3, None))
+        self.assertEqual(r.ler(), [("nivel_area", 33), ("area", "G3_1")]); self.assertEqual((R.ato("G3_1"), R.ato("Sanctum_1")), (3, None))
 
     def test_passos(self):
         from oracle import passos as P
@@ -517,6 +517,78 @@ Nível do Item: 17''')
         self.assertEqual(q(it((F, 25)), it((F, 23))), [])            # queda pequena
         self.assertEqual(q(it((F, 25)), it((R, 25))), [("fogo", 20, -5)])
         self.assertEqual(q(it(vida), it((F, 25))), [])
+
+    def test_qualidade_dos_atributos(self):
+        """Nível, prefixo ou sufixo e espaço livre, no texto detalhado de cada idioma."""
+        vida, fogo = "# to maximum Life", "#% to Fire Resistance"
+        for lg in L.IDIOMAS:
+            s = L.carregar(lg)["s"]
+            simples = montar(lg, "Iron Ring", [(vida, 40), (fogo, 12)]).replace(s["RARITY"] + "Y", s["RARITY"] + s["RARITY_RARE"])
+            it = L.ler(simples)
+            self.assertEqual((it.raridade, it.afixos, L.vagas(it)), ("raro", [], None), lg)
+            partes = simples.split("\n--------\n")
+            a, b = partes[-1].split("\n")
+            fecha = "»" if s["PREFIX_MODIFIER"].endswith("«") else ""
+            cab = lambda k, n: "{ " + s[k] + f' "X"{fecha} ({s["TIER"]} {n}) — Y }}'
+            partes[-1] = "\n".join([cab("PREFIX_MODIFIER", 4), a, cab("SUFFIX_MODIFIER", 7), b])
+            it = L.ler("\n--------\n".join(partes))
+            self.assertEqual([(x[0], x[1], len(x[2])) for x in it.afixos], [("p", 4, 1), ("s", 7, 1)], lg)
+            self.assertEqual(L.vagas(it), (2, 2), lg)
+            self.assertEqual((it.mods[vida], it.mods[fogo]), (40, 12), lg)
+            it.corrompido = True
+            self.assertIsNone(L.vagas(it))
+
+    def test_dano_da_arma(self):
+        for lg in L.IDIOMAS:
+            it = L.ler(montar(lg, "Crude Bow", [("# to Dexterity", 5)], props=(("PHYSICAL_DAMAGE", "10-20 (augmented)"), ("FIRE_DAMAGE", "4-6"), ("ATTACK_SPEED", "1.50"))))
+            self.assertEqual((it.dps["fisico"], it.dps["elemental"], it.dps["total"]), (22.5, 7.5, 30), lg)
+            self.assertEqual(L.ler(montar(lg, "Withered Wand", [("# to Intelligence", 8)])).dps, {})
+        forte = L.ler(montar("en", "Crude Bow", [("#% increased Physical Damage", 90)], props=(("PHYSICAL_DAMAGE", "20-40"), ("ATTACK_SPEED", "1.50"))))
+        perfil = {**PERFIL, "arma_ataque": True}
+        r = av.comparar(forte, [it := L.ler(montar("en", "Crude Bow", [("# to Dexterity", 5)], props=(("PHYSICAL_DAMAGE", "10-20"), ("ATTACK_SPEED", "1.50"))))], PERSO, perfil, "principal")
+        self.assertEqual(r.dps, (22.5, 45)); self.assertGreater(r.diferenca, 40)
+        self.assertLess(av.comparar(it, [forte], PERSO, perfil, "principal").diferenca, -20)
+        self.assertEqual(av.comparar(forte, [it], PERSO, PERFIL, "principal").dps, ())       # build de magia: o dano da arma não conta
+
+    def test_mapa(self):
+        from oracle import mapas as M
+        calmo, maximo = "Monsters are Armoured", "#% maximum Player Resistances"
+        fogo = "Monsters deal #% of Damage as Extra Fire"
+        def pedra(lg, *mods):
+            d = L.carregar(lg)
+            nome = next(k for k, v in d["outros"].items() if v == "Waystone (Tier 5)")
+            linhas = [d["rotulo"][r].replace("#", str(n), 1) for r, n in mods]
+            return f"{d['s']['ITEM_CLASS']}X\n{d['s']['RARITY']}{d['s']['RARITY_RARE']}\nNome\n{nome}\n--------\n{d['s']['ITEM_LEVEL']}70\n--------\n" + "\n".join(linhas)
+        perso = {"fogo": 75, "gelo": 75, "raio": 75, "caos": 0}
+        for lg in L.IDIOMAS:
+            m = M.ler(pedra(lg, (calmo, 0)))
+            self.assertEqual((m["ref"], m["mods"][0][0], M.julgar(m, perso)), ("Waystone (Tier 5)", calmo, ("tranquilo", [])), lg)
+            m = M.ler(pedra(lg, (maximo, -9), (fogo, 30)))
+            self.assertEqual([r for r, _ in m["mods"]], [maximo, fogo], lg)
+            self.assertEqual(M.julgar(m, perso)[0], "cuidado", lg)
+            self.assertEqual(M.julgar(m, {**perso, "fogo": 20})[0], "perigoso", lg)     # mesma pedra, resistência baixa
+        self.assertIsNone(M.ler(ARMAGEDDON)); self.assertIsNone(M.ler("qualquer coisa"))
+        refs = {r for _, r, _ in L.carregar("en")["stats"]}
+        self.assertEqual({*M.PERIGO, *M._EXTRA} - refs, set())
+
+    def test_campanha(self):
+        import tempfile
+        from oracle import campanha as C, registro as R
+        self.assertEqual(len(C.POR_ID), len(C.BONUS))
+        for a in range(1, 7):                    # 2 missões de +2 pontos por ato: 24 no total, como dizem os guias
+            self.assertEqual(sum(b[4] is C._P for b in C.BONUS if b[1] == a), 2, a)
+        self.assertEqual([b[1] for b in C.pendentes(2, [])][:4], [2] * 4)
+        self.assertEqual((C.descompasso(26, 30), C.descompasso(26, 31), C.descompasso(26, 21)), (0, 1, -1))
+        h = "2026/12/27 10:00:0"
+        def pontos(n): return f"{h}{n} 1 a [INFO Client 1] : Você recebeu 2 pontos.\n{h}{n} 1 a [INFO Client 1] : Você recebeu 2 pontos de armas.\n"
+        area = lambda a: f'{h}0 1 a [INFO Client 1] Got Instance Details\n{h}0 1 a [DEBUG Client 1] Generating level 10 area "{a}" with seed 1\n'
+        sobe = lambda n: f"{h}1 1 a [INFO Client 1] : {n} (Bruxa) chegou ao nível 9\n"
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "log.txt"
+            f.write_text(area("G1_11") + sobe("Um") + pontos(2) + area("G1_town") + pontos(3) + area("G2_4_1") + sobe("Dois") + pontos(4)
+                         + area("G1_12") + sobe("Um") + pontos(5) + f"{h}6 1 a [INFO Client 1] : 2 itens identificados\n" * 2, encoding="utf8")
+            self.assertEqual(R.historico(f, "Um")["bonus"], ["G1_11", "G1_13_1"])
+            self.assertEqual(R.historico(f, "Dois")["bonus"], ["G2_4_1"])
 
     def test_janela_do_trade(self):
         from unittest import mock

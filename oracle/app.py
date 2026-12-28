@@ -9,7 +9,7 @@ import tkinter as tk
 import webbrowser
 
 from . import avaliador as av
-from . import baixar, builds, filtro, guia, leitor, passos, registro, tela
+from . import baixar, builds, campanha, filtro, guia, leitor, mapas, passos, registro, tela
 from .mercado import Mercado
 from .pastas import DADOS, RAIZ, REPO, VERSAO, idioma_do_windows
 from .sobreposicao import Aviso, Botaozinho, Sobreposicao, area_jogo, jogo_na_frente
@@ -20,7 +20,7 @@ REPETIR = 5           # segundos para o segundo Ctrl+C contar como "estou usando
 AUTO = True           # atualiza preços e filtro ao abrir, se tiverem mais de 6 horas
 PADRAO = {"ui": idioma_do_windows(), "opacidade": 0.88, "perfil": "ed_lacaios", "itens": {}, "orcamento": 7, "liga_manual": "", "tecla": "F8", "forca": filtro.NORMAL,
           "perso": {"nome": "", "nivel": 1, "str": 0, "dex": 0, "int": 0, "espirito": 0, "fogo": 0, "gelo": 0, "raio": 0, "caos": 0}}
-DO_PERSONAGEM = ("perso", "itens", "pegas", "ato", "feitos", "build", "por_build", "habilidades", "classe")     # muda junto com o personagem
+DO_PERSONAGEM = ("perso", "itens", "pegas", "bonus", "ato", "feitos", "build", "por_build", "habilidades", "classe")     # muda junto com o personagem
 RECARREGAR = "/reloaditemfilter"                 # comando de chat do próprio jogo
 BG, CARD, FG, DIM = "#14110f", "#201b17", "#e8dcc8", "#94866f"
 OURO, VERDE, VERM, AMAR = "#d4a84f", "#69c46d", "#e06a5a", "#e6b84c"
@@ -45,7 +45,7 @@ T = {
   "b_marcar_d": "Clique na última passiva grande que você já tem nesta ordem. Eu marco ela e as anteriores.", "b_zero": "Não tenho nenhuma ainda",
   "b_todas": "Todas desta fase. Boa!", "b_asc": "ASCENDÊNCIA  {n}", "b_gemas": "GEMAS DESTA BUILD", "b_cedo": "precisa de gema nível {g} (seu nível {n})",
   "b_pegue": "Pegue: {n}", "b_sem_ordem": "Na ordem em que o guia gravou. O jogo também destaca elas na árvore (P > Build Planner).",
-  "b_arma": "Arma de ataque: compare o DPS que o jogo mostra. Eu ainda não calculo.", "p_princ": "Você já pode usar gema nível {g} nas suas habilidades principais.",
+  "b_arma": "Arma de ataque: copie também a sua para eu comparar o dano.", "p_princ": "Você já pode usar gema nível {g} nas suas habilidades principais.",
   "p_nova2": "Gema nível {g} liberada para suas habilidades principais!",
   "p_onde": "NÍVEL {n}  ·  ATO {a}", "p_fazer": "FAÇA AGORA", "p_nada": "Tudo feito neste ato. Siga a campanha!", "p_feito": "Feito ✓",
   "p_gema": "GEMAS", "p_gema_pode": "Você já pode usar gema nível {g}. Suba Dreno de Essência e Franco-atirador.",
@@ -81,7 +81,16 @@ T = {
   "v_cambio": "Para vender: use o câmbio de moedas do jogo.", "g_vend": "Copiar busca para o vendedor", "g_vend_d": "O botão abaixo copia uma busca pronta: cole no vendedor ou no baú e o que falta para você acende.", "copiado": "Copiado ✓",
   "forca": ["Filtro: leve", "Filtro: normal", "Filtro: forte"],
   "forca_d": ["Leve: mostra também, apagados, os raros de outras builds e os únicos baratos.", "Normal: só o que é da build ou vende.", "Forte: some também o equipamento mágico e o ouro miúdo."],
-  "l_ler": "Ler meu personagem ({k})", "l_lendo": "Lendo...", "l_ok": "{n}, nível {v}", "l_nums": "Fogo {fogo}%   Gelo {gelo}%   Raio {raio}%   Caos {caos}%\nForça {str}   Destreza {dex}   Inteligência {int}   Espírito {espirito}",
+  "a_titulo": "QUALIDADE DOS ATRIBUTOS  (1 é o melhor)", "a_p": "prefixo", "a_s": "sufixo", "a_vaga": "Cabe mais: {p} prefixo e {s} sufixo", "a_cheio": "Não cabe mais atributo",
+  "a_dica": "Para ver a qualidade dos atributos, copie com Ctrl+Alt+C.", "d_dps": "Dano por segundo: {n:.0f}  (físico {f:.0f}, elemental {e:.0f})", "d_antes": "A sua arma: {a:.0f}  ({v:+.0f}%)",
+  "camp": "Campanha", "c_bonus": "BÔNUS PERMANENTES", "c_ato": "ATO {a}  ·  {f} de {n}", "c_tenho": "Tenho ✓", "c_tirar": "desmarcar", "c_mais": "e mais {n}. Veja tudo em Campanha.",
+  "c_auto": "Os de pontos de passiva eu marco sozinho pelo registro do jogo. Os outros o jogo não registra: marque com um clique.",
+  "c_aqui": "Tem bônus permanente aqui: {g}", "x_forte": "Área nível {a}: forte demais para você", "x_fraca": "Área nível {a}: fraca demais para você",
+  "x_d": "Você ganha menos experiência aqui. O bom no seu nível é de {i} a {f}.",
+  "m_perigoso": "MAPA PERIGOSO", "m_cuidado": "CUIDADO NESTE MAPA", "m_tranquilo": "MAPA TRANQUILO", "m_ident": "Identifique para eu avaliar.", "m_nada": "Nada nele costuma matar.",
+  "m_nota": "Olho o que mais mata e as suas resistências. É um aviso, não garantia.",
+  "e_precos": "Preços", "e_busca": "Digite o nome:", "e_top": "O QUE MAIS VALE", "e_achei": "ACHEI {n}", "e_nada": "Nada com esse nome.", "e_sem": "Ainda não tenho os preços. Clique em Atualizar filtro e preços.",
+  "e_cambio": "1 Divine = {d:.0f} Exalted   ·   1 Chaos = {c:.0f} Exalted", "l_ler": "Ler meu personagem ({k})", "l_lendo": "Lendo...", "l_ok": "{n}, nível {v}", "l_nums": "Fogo {fogo}%   Gelo {gelo}%   Raio {raio}%   Caos {caos}%\nForça {str}   Destreza {dex}   Inteligência {int}   Espírito {espirito}",
   "l_falta": "Não consegui ler: {c}. Confira em Personagem.", "l_nao": "Não achei a tela de personagem", "l_nao_d": "Abra ela no jogo (C) e aperte {k} de novo.",
   "l_sem": "O Windows está sem o leitor de texto. Preencha em Personagem.", "l_pecas": "Falta só o equipamento: abra o painel, Cadastrar peças, e dê Ctrl+C em cada uma.",
   "m_robo": "Se o site pedir para confirmar que você é humano, marque a caixinha. Depois ele lembra de você.",
@@ -117,7 +126,7 @@ T = {
   "b_marcar_d": "Click the last big passive you already have in this order. I mark it and the ones before.", "b_zero": "I have none yet",
   "b_todas": "All done for this stage!", "b_asc": "ASCENDANCY  {n}", "b_gemas": "GEMS IN THIS BUILD", "b_cedo": "needs a level {g} gem (your level: {n})",
   "b_pegue": "Take: {n}", "b_sem_ordem": "In the order the guide saved. The game highlights them on the tree too (P > Build Planner).",
-  "b_arma": "Attack weapon: compare the DPS shown in game. I don't calculate it yet.", "p_princ": "You can use level {g} gems in your main skills.",
+  "b_arma": "Attack weapon: copy yours too so I can compare the damage.", "p_princ": "You can use level {g} gems in your main skills.",
   "p_nova2": "Level {g} gems unlocked for your main skills!",
   "p_onde": "LEVEL {n}  ·  ACT {a}", "p_fazer": "DO THIS NOW", "p_nada": "All done for this act. Keep going!", "p_feito": "Done ✓",
   "p_gema": "GEMS", "p_gema_pode": "You can use level {g} gems. Upgrade Essence Drain and Skeletal Sniper.",
@@ -153,7 +162,16 @@ T = {
   "v_cambio": "To sell: use the in-game currency exchange.", "g_vend": "Copy vendor search", "g_vend_d": "The button below copies a ready search: paste it at a vendor or in your stash to light up what you are missing.", "copiado": "Copied ✓",
   "forca": ["Filter: light", "Filter: normal", "Filter: strict"],
   "forca_d": ["Light: also shows, dimmed, rares for other builds and cheap uniques.", "Normal: only what fits the build or sells.", "Strict: magic gear and small gold are hidden too."],
-  "l_ler": "Read my character ({k})", "l_lendo": "Reading...", "l_ok": "{n}, level {v}", "l_nums": "Fire {fogo}%   Cold {gelo}%   Lightning {raio}%   Chaos {caos}%\nStrength {str}   Dexterity {dex}   Intelligence {int}   Spirit {espirito}",
+  "a_titulo": "MODIFIER TIERS  (1 is the best)", "a_p": "prefix", "a_s": "suffix", "a_vaga": "Room for: {p} prefix and {s} suffix", "a_cheio": "No room for more modifiers",
+  "a_dica": "To see modifier tiers, copy with Ctrl+Alt+C.", "d_dps": "Damage per second: {n:.0f}  (physical {f:.0f}, elemental {e:.0f})", "d_antes": "Your weapon: {a:.0f}  ({v:+.0f}%)",
+  "camp": "Campaign", "c_bonus": "PERMANENT BONUSES", "c_ato": "ACT {a}  ·  {f} of {n}", "c_tenho": "Got it ✓", "c_tirar": "untick", "c_mais": "and {n} more. See them all in Campaign.",
+  "c_auto": "Passive points are ticked for you from the game's log. The game does not log the others: tick them with one click.",
+  "c_aqui": "Permanent bonus here: {g}", "x_forte": "Level {a} area: too strong for you", "x_fraca": "Level {a} area: too weak for you",
+  "x_d": "You gain less experience here. At your level, {i} to {f} is best.",
+  "m_perigoso": "DANGEROUS MAP", "m_cuidado": "BE CAREFUL WITH THIS MAP", "m_tranquilo": "SAFE MAP", "m_ident": "Identify it so I can rate it.", "m_nada": "Nothing in it usually kills.",
+  "m_nota": "I look at what kills most and at your resistances. It is a warning, not a guarantee.",
+  "e_precos": "Prices", "e_busca": "Type a name:", "e_top": "MOST VALUABLE", "e_achei": "FOUND {n}", "e_nada": "Nothing with that name.", "e_sem": "I don't have prices yet. Click Update filter and prices.",
+  "e_cambio": "1 Divine = {d:.0f} Exalted   ·   1 Chaos = {c:.0f} Exalted", "l_ler": "Read my character ({k})", "l_lendo": "Reading...", "l_ok": "{n}, level {v}", "l_nums": "Fire {fogo}%   Cold {gelo}%   Lightning {raio}%   Chaos {caos}%\nStrength {str}   Dexterity {dex}   Intelligence {int}   Spirit {espirito}",
   "l_falta": "Could not read: {c}. Check it in Character.", "l_nao": "Character screen not found", "l_nao_d": "Open it in game (C) and press {k} again.",
   "l_sem": "Windows has no text reader installed. Fill it in Character.", "l_pecas": "Only gear is left: open the panel, Add my gear, and press Ctrl+C on each piece.",
   "m_robo": "If the site asks you to confirm you are human, tick the box. It will remember you.",
@@ -225,7 +243,7 @@ class App:
         self.aviso = Aviso(raiz, BG, OURO, op)
         self.mercado = Mercado()
         raiz.bind("<Destroy>", lambda e: e.widget is raiz and self.mercado.fechar(), add="+")
-        self.log, self.avisados = None, set()
+        self.log, self.avisados, self.nivel_area = None, set(), 0
         self.pilula = Botaozinho(raiz, BG, OURO, self.alternar)
         self.aberto, self.jogo_visto, self.vivo = False, False, True
         self.baixando, self.fim_filtro, self.refiltrar = False, None, False
@@ -320,6 +338,10 @@ class App:
         self.botao(linha, self.t["guia"], self.mostrar_guia, OURO, BG).pack(side="left", expand=True, fill="x", padx=2)
         self.b_cad = self.botao(linha, self.t["cad"], self.alternar_cadastro)
         self.b_cad.pack(side="left", expand=True, fill="x", padx=(2, 0))
+        l2 = tk.Frame(self.r, bg=BG)
+        l2.pack(side="bottom", fill="x", padx=12, pady=(2, 0))
+        self.botao(l2, self.t["camp"], self.mostrar_campanha).pack(side="left", expand=True, fill="x", padx=(0, 2))
+        self.botao(l2, self.t["e_precos"], self.mostrar_precos).pack(side="left", expand=True, fill="x", padx=(2, 0))
         self.acoes = tk.Frame(self.r, bg=BG)
         self.acoes.pack(side="bottom", fill="x", padx=12, pady=4)
         self.txt = tk.Text(self.r, bg=CARD, fg=FG, bd=0, padx=14, pady=12, wrap="word", font=("Segoe UI", 10),
@@ -547,7 +569,7 @@ class App:
         if self.reler:
             self.reler = False
             self.ler_historico()
-        perso, antes = self.est["perso"], json.dumps([self.est["perso"], self.est.get("pegas")])
+        perso, antes = self.est["perso"], json.dumps([self.est["perso"], self.est.get("pegas"), self.est.get("bonus", [])])
         if not h["nome"] or perso["nome"] and h["nome"].casefold() != perso["nome"].casefold():
             return                               # trocaram de personagem enquanto lia
         primeira = not perso["nome"]
@@ -556,9 +578,10 @@ class App:
         conhecidas = builds.dados()["passivas"]
         self.est["pegas"] = sorted(({*(self.est.get("pegas") or [])} - {*h["saiu"]}) | {i for i in h["tem"] if i in conhecidas})
         self.est["do_registro"] = bool(h["tem"])
+        self.est["bonus"] = sorted({*self.est.get("bonus", []), *h["bonus"]})
         if primeira and self.log:
             self.log.trocar_nome(h["nome"])
-        if json.dumps([perso, self.est.get("pegas")]) != antes:
+        if json.dumps([perso, self.est.get("pegas"), self.est["bonus"]]) != antes:
             self.gravar()
             if self.tela == "agora" and not self.item and self.cadastro is None:
                 self.mostrar_agora()
@@ -592,6 +615,10 @@ class App:
         except leitor.ErroItem as e:
             if str(e) == "base":
                 self.item = None
+                mapa = mapas.ler(texto)
+                if mapa:
+                    self.mostrar_mapa(mapa)
+                    return
                 neg = leitor.ler_negociavel(texto)
                 self.mostrar_preco(*neg) if neg else self.mostrar_texto(self.t["erro_base"])
             return
@@ -958,6 +985,8 @@ class App:
                 self.est["perso"]["nivel"] = v
                 if not primeira:
                     self.avisar_nivel(v)
+            elif tipo == "nivel_area":
+                self.nivel_area = v
             elif tipo == "passiva":
                 if not primeira:
                     self.ler_historico()
@@ -1000,6 +1029,17 @@ class App:
         self.aviso.mostrar(l)
 
     def avisar_area(self, area):
+        t, n, b = self.t, self.est["perso"]["nivel"], campanha.POR_ID.get(area)
+        i = self.est["ui"] != "pt"
+        if b and area not in self.est.get("bonus", []) and area not in self.avisados:
+            self.avisados.add(area)
+            self.aviso.mostrar([(t["c_aqui"].format(g=b[4][i]), OURO, ("Georgia", 14, "bold")), (b[3][i], FG, ("Segoe UI", 11))])
+        lado = campanha.descompasso(n, self.nivel_area) if self.nivel_area and n > 1 and registro.ato(area) and not area.endswith("_town") else 0
+        if lado and ("nivel", area) not in self.avisados:
+            self.avisados.add(("nivel", area))
+            f = campanha.folga(n)
+            self.aviso.mostrar([(t["x_forte" if lado > 0 else "x_fraca"].format(a=self.nivel_area), AMAR, ("Georgia", 14, "bold")),
+                                (t["x_d"].format(i=max(1, n - f), f=n + f), FG, ("Segoe UI", 11))], 8)
         for p in passos.da_area(self.passos["passos"], area, self.est.get("feitos", [])):
             if p["id"] not in self.avisados:
                 self.avisados.add(p["id"])
@@ -1027,6 +1067,13 @@ class App:
             w.insert("end", "\n" + p[ui][1], "dim")
         if self.nossa and not lista:
             w.insert("end", "\n" + t["p_nada"], "mais")
+        falta = campanha.pendentes(ato, self.est.get("bonus", []))
+        if falta:
+            w.insert("end", "\n\n" + t["c_bonus"], "sec")
+            for b in falta[:3]:
+                self.linha_bonus(w, b)
+            if len(falta) > 3:
+                w.insert("end", "\n" + t["c_mais"].format(n=len(falta) - 3), "dim")
         self.linhas_passivas(w)
         if not self.nossa:
             self.linhas_gemas(w)
@@ -1046,6 +1093,99 @@ class App:
             w.insert("end", "\n" + self.passos["rotacao"][ui], "")
         w.insert("end", "\n\n" + t["p_auto" if self.log else "p_sem"], "dim")
         w.configure(state="disabled")
+
+    # --- campanha: bônus que valem para sempre
+    def linha_bonus(self, w, b):
+        i = self.est["ui"] != "pt"
+        w.insert("end", "\n" + b[4][i] + "  ", "peca")
+        self.botinho(w, self.t["c_tenho"], lambda: self.marcar_bonus(b[0]))
+        w.insert("end", f"\n{b[2][i]}: {b[3][i][0].lower() + b[3][i][1:]}", "dim")
+
+    def marcar_bonus(self, k, tem=True):
+        self.est["bonus"] = sorted({*self.est.get("bonus", [])} | {k} if tem else {*self.est.get("bonus", [])} - {k})
+        self.gravar()
+        y = self.txt.yview()[0]
+        self.mostrar_campanha() if self.tela == "campanha" else self.mostrar_agora()
+        self.txt.yview_moveto(y)
+
+    def mostrar_campanha(self):
+        t, i, tem = self.t, self.est["ui"] != "pt", {*self.est.get("bonus", [])}
+        w = self.abrir_tela("campanha", t["c_bonus"])
+        w.insert("end", "\n" + t["c_auto"], "dim")
+        atual = self.est.get("ato", 1)
+        for a in sorted({b[1] for b in campanha.BONUS}, key=lambda a: (a != atual, a)):
+            l = [b for b in campanha.BONUS if b[1] == a]
+            w.insert("end", "\n\n" + t["c_ato"].format(a=a, f=sum(b[0] in tem for b in l), n=len(l)), "sec")
+            for b in sorted(l, key=lambda b: b[0] in tem):
+                if b[0] in tem:
+                    w.insert("end", f"\n✓ {b[4][i]}  ·  {b[2][i]}  ", "mais")
+                    self.botinho(w, t["c_tirar"], lambda k=b[0]: self.marcar_bonus(k, False), DIM)
+                else:
+                    self.linha_bonus(w, b)
+        w.configure(state="disabled")
+
+    # --- preços: consulta sem precisar do item na mão
+    def mostrar_precos(self):
+        t, pr = self.t, filtro.carregar_precos()
+        w = self.abrir_tela("precos", t["e_precos"])
+        if not pr:
+            w.insert("end", "\n" + t["e_sem"], "dim")
+            w.configure(state="disabled")
+            return
+        w.insert("end", "\n" + t["e_cambio"].format(d=pr["divino"], c=pr["caos"]), "sec")
+        w.insert("end", "\n" + t["e_busca"] + " ", "dim")
+        self.busca = tk.StringVar(w)             # guardada: sem dono, o Tk apaga o texto
+        campo = tk.Entry(w, textvariable=self.busca, bg=BG, fg=FG, insertbackground=FG, relief="flat", font=("Segoe UI", 10), width=26)
+        w.window_create("end", window=campo)
+        inicio = w.index("end-1c")
+        campo.bind("<Button-1>", lambda e: campo.focus_force())
+        self.busca.trace_add("write", lambda *_: self.listar_precos(w, inicio, self.busca.get(), pr))
+        self.listar_precos(w, inicio, "", pr)
+
+    def listar_precos(self, w, inicio, busca, pr):
+        t, d, busca = self.t, leitor.carregar(self.est["ui"]), busca.strip().casefold()
+        nome = {**{v: k for k, v in d["outros"].items()}, **{v: k for k, v in d["unicos"].items()}}
+        tudo = [(nome.get(k, k), k, v) for g in ("itens", "unicos") for k, v in pr[g].items()]
+        l = sorted((x for x in tudo if (busca in x[0].casefold() or busca in x[1].casefold() if busca else x[2]["ok"])), key=lambda x: -x[2]["ex"])
+        w.configure(state="normal")
+        w.delete(inicio, "end")
+        w.insert("end", "\n\n" + (t["e_achei"].format(n=len(l)) if busca and l else t["e_nada"] if busca else t["e_top"]), "sec")
+        for n, _, v in l[:40]:
+            w.insert("end", f"\n{n}  ", "peca")
+            w.insert("end", fmt_preco(v["ex"], pr) + ("" if v["ok"] else "  ·  " + t["pouco"]), "" if v["ok"] else "dim")
+        w.configure(state="disabled")
+
+    def mostrar_mapa(self, m):
+        t = self.t
+        v, riscos = mapas.julgar(m, self.est["perso"])
+        cor = {"perigoso": VERM, "cuidado": AMAR, "tranquilo": VERDE}[v]
+        for w in (self.txt, self.sob.txt):
+            w.tag_configure("ver", foreground=cor if m["ident"] else DIM, font=("Segoe UI", 15, "bold"))
+        p = [(t["m_" + v] if m["ident"] else t["nao_ident"], "ver"), (m["nome"], "nome")]
+        if not m["ident"]:
+            p.append((t["m_ident"], "aviso"))
+        else:
+            p += [(l, "menos" if peso == mapas.ALTO else "aviso") for peso, l in riscos] or [(t["m_nada"], "mais")]
+            p.append(("\n" + t["m_nota"], "dim"))
+        self.escrever(p)
+        for w in self.acoes.winfo_children() + self.sob.acoes.winfo_children():
+            w.destroy()
+        if jogo_na_frente():
+            self.escrever(p, self.sob.txt)
+            self.sob.mostrar()
+
+    def linhas_afixos(self, it):
+        """Nível de cada atributo e quanto espaço sobra. Só com o texto detalhado do jogo."""
+        t = self.t
+        if not it.afixos:
+            return [("\n" + t["a_dica"], "dim")] if it.raridade and not it.nao_identificado else []
+        p = [("\n" + t["a_titulo"], "sec")]
+        for tipo, n, linhas in sorted(it.afixos, key=lambda a: a[0]):
+            p.append((f"{n or '?'}  {t['a_' + tipo]}: {', '.join(linhas) or '?'}", "mais" if 0 < n <= 3 else "" if n <= 6 else "dim"))
+        v = leitor.vagas(it)
+        if v:
+            p.append((t["a_vaga"].format(p=v[0], s=v[1]) if any(v) else t["a_cheio"], "aviso" if any(v) else "dim"))
+        return p
 
     def marcar_feito(self, i):
         self.est["feitos"] = sorted({*self.est.get("feitos", []), i})
@@ -1229,11 +1369,17 @@ class App:
             p.append((t["errado"].format(n=res.cadastro_errado, slot=SL[ui][res.slot]), "aviso"))
         elif "d_" + res.veredito in t:
             p.append((t["d_" + res.veredito].format(slot=SL[ui][res.slot]), "aviso"))
+        if it.dps:
+            p.append((t["d_dps"].format(n=it.dps["total"], f=it.dps["fisico"], e=it.dps["elemental"]), "sec"))
+            velha = eq[res.slot].dps if res.slot in eq else None
+            if velha:
+                v = (it.dps["total"] / velha["total"] - 1) * 100
+                p.append((t["d_antes"].format(a=velha["total"], v=v), "mais" if v > 0 else "menos"))
         if res.faltam:
             p.append((t["falta"] + ": " + ", ".join(f"{v:.0f} {t[k]}" for k, v in res.faltam.items()), "aviso"))
         if res.veredito in ("troca", "empate", "manter", "bloqueado"):
             p.append((t["comp"].format(n=eq[res.slot].nome), "dim"))
-            if self.perfil.get("arma_ataque") and res.slot == "principal":
+            if self.perfil.get("arma_ataque") and res.slot == "principal" and not res.dps:
                 p.append((t["b_arma"], "aviso"))
             p.append((t["pontos"].format(v=res.diferenca), "sec"))
             nomes = lambda ks: ", ".join(self.perfil["habilidades"][k]["nome"][ui] for k in ks)
@@ -1259,6 +1405,7 @@ class App:
             if sobra:
                 p.append(("\n" + t["semp"], "dim"))
                 p += [(x, "dim") for x in sobra]
+        p += self.linhas_afixos(it)
         if self.pode_usar() and not self.slot_salvo():
             p.append(("\n" + t["d_usar"], "aviso"))
         self.escrever(p)

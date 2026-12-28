@@ -1,4 +1,5 @@
 """Compara um item copiado com o que o personagem usa."""
+import re
 from dataclasses import dataclass, field
 
 SLOTS = ["principal", "secundaria", "elmo", "peitoral", "luvas", "botas", "cinto", "amuleto", "anel1", "anel2"]
@@ -30,8 +31,13 @@ PROP_REF = {"es": "# to maximum Energy Shield", "spirit": "# to Spirit", "armour
             "evasion": "# to Evasion Rating"}
 
 
+PONTO_POR_DPS = 0.5                              # 1% de dano da arma, na mesma escala dos outros atributos
+NO_DPS = re.compile(r"^(#% increased Physical Damage|Adds # to # \w+ Damage|#% increased Attack Speed)$")
+
+
 @dataclass
 class Resultado:
+    dps: tuple = field(default=(), init=False)   # (arma atual, arma nova), quando dá para comparar
     veredito: str            # troca | empate | manter | bloqueado | sem_base | nao_ident | fora
     slot: str
     diferenca: float = 0
@@ -126,6 +132,11 @@ def comparar(novo, atuais, perso, perfil, slot, ligadas=None):
     bases = {b: v for b, v in perfil["bases"].items() if any(x.get("base") == b for x in hab.values())}
     pprop = {PROP_REF[p]: w for p, w in perfil["propriedades"].items()}
     r = Resultado("", slot)
+    # Arma de ataque: o dano do topo já inclui os atributos dela; contar os dois seria contar em dobro.
+    if perfil.get("arma_ataque") and slot == "principal" and novo.dps and atuais and atuais[0].dps:
+        r.dps = (atuais[0].dps["total"], novo.dps["total"])
+        r.diferenca += max(-100, min(100, (r.dps[1] / r.dps[0] - 1) * 100)) * PONTO_POR_DPS
+        tn, ta = ({k: v for k, v in t.items() if not NO_DPS.search(k)} for t in (tn, ta))
     for ref in set(tn) | set(ta):
         d = tn.get(ref, 0) - ta.get(ref, 0)
         if abs(d) < 1e-9:
