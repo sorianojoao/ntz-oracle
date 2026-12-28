@@ -15,13 +15,13 @@
 - **Conhece seu personagem sem você digitar.** Nome, nível, ato e passivas vêm do registro do jogo. Atributos, espírito e resistências são lidos da tela de personagem quando você aperta **F8**.
 - **Avalia itens com uma tecla.** Passe o mouse no item, aperte **Ctrl+D** e uma janela ao lado do inventário diz se vale trocar, e por quê.
 - **Mostra preços.** Moedas, runas, essências e únicos: média do poe.ninja e do poe2scout. Raros e joias: uma estimativa na hora, feita no seu computador, com a faixa em que os parecidos estão anunciados e o que mais pesa no preço.
-- **Cria seu filtro de itens.** A cor é o valor, e roxo é a sua build. Equipamento de outras builds e únicos baratos ficam escondidos. Você escolhe entre leve, normal e forte.
+- **Cria seu filtro de itens.** A cor é o valor, e roxo é a sua build. Equipamento de outras builds e únicos baratos ficam escondidos. Você escolhe entre leve, normal, forte, mapas (Very Strict) e uber (Uber Strict).
 - **Avisa quando a troca derruba sua resistência.** Mostra de quanto para quanto, mesmo se o resto do item for melhor.
 - **Pesquisa itens parecidos sem sair do jogo.** Um clique abre a página oficial de trade numa janela por cima do jogo, já com a pesquisa feita. O Oracle não lê nada dela.
 - **Calcula quanto a troca muda no seu dano e na sua vida efetiva**, com o motor de cálculo do Path of Building.
 - **Mostra a qualidade de cada atributo** e quantos prefixos e sufixos ainda cabem no item. Em armas de ataque, compara o dano por segundo.
 - **Lembra os bônus permanentes da campanha** nos seis atos. Os pontos de passiva são marcados sozinhos pelo registro do jogo; os outros, com um clique.
-- **Avisa quando a área não combina com o seu nível** e quando uma pedra-guia (mapa) é perigosa para as suas resistências.
+- **Avisa quando a área não combina com o seu nível** e quando uma pedra-guia (mapa) é perigosa para o seu nível e as suas resistências.
 - **Consulta preços pelo nome**, sem precisar do item na mão.
 - **Ajuda a vender e a procurar.** Copia um preço para a nota de itens únicos e uma busca pronta para o vendedor ou o baú. Quem põe à venda é você.
 - **Segue uma build.** Um clique nos guias do PoE Vault, ou exporte o arquivo `.build` de qualquer site: ele pega em Downloads.

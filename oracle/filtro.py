@@ -34,6 +34,8 @@ URL_BASE = ("https://raw.githubusercontent.com/NeverSinkDev/NeverSink-Filter-for
             "NeverSink's%20filter%202%20-%201-REGULAR.filter")
 URL_MAPAS = URL_BASE.replace("1-REGULAR", "4-VERY-STRICT")
 BASE_MAPAS = DADOS / "neversink-mapas.filter"
+URL_UBER = URL_BASE.replace("1-REGULAR", "5-UBER-STRICT")
+BASE_UBER = DADOS / "neversink-uber.filter"
 VOLUME_MIN = 3.0     # em divinos: abaixo disso quase ninguém negocia e o preço não é confiável
 CAMPANHA, MAPAS = "AreaLevel < 65", "AreaLevel >= 65"
 
@@ -182,12 +184,13 @@ def faixas_unicos(precos, validos):
 NOSSA = {"nome": "Essence Drain + Skeletons", "armas": ["Sceptres", "Wands"], "defesas": ["es"]}
 
 
-LEVE, NORMAL, FORTE, PARA_MAPAS = 0, 1, 2, 3                   # o quanto o filtro esconde
+LEVE, NORMAL, FORTE, PARA_MAPAS, UBER = 0, 1, 2, 3, 4               # o quanto o filtro esconde
 
 
 def gerar(precos, base, build=None, forca=NORMAL):
     """Leve: também mostra, apagado, o raro de outras builds e o único barato. Forte: some também o equipamento mágico e o ouro miúdo.
-    Mapas: o Forte sobre o Very Strict do NeverSink, e arma e armadura rara só com nível de item que alcança os melhores atributos."""
+    Mapas: o Forte sobre o Very Strict do NeverSink, e arma e armadura rara só com nível de item que alcança os melhores atributos.
+    Uber: o mesmo sobre o Uber Strict, com nível de item maior, e nos mapas some a pilha pequena de moeda barata."""
     build = build or NOSSA
     validos = nomes_validos(base)
     faixas = {"divino": [], "alto": [], "medio": [], "baixo": []}
@@ -206,6 +209,9 @@ def gerar(precos, base, build=None, forca=NORMAL):
 """]
     legenda = {"divino": "vale 1 Divine ou mais", "alto": "20 Exalted ou mais", "medio": "3 a 20 Exalted",
                "baixo": "0.7 a 3 Exalted", "sorte": "pode ser um dos caros", "unico": "pode valer algo"}
+    baratas = [n for n in faixas["baixo"] if n not in UTEIS | {"Exalted Orb"}]
+    if forca == UBER and baratas:
+        topo.append(bloco("pilha pequena de moeda barata", [f"BaseType == {lista(baratas)}", "StackSize < 5", MAPAS], None, "Hide"))
     for f, nomes in faixas.items():
         if nomes:
             topo.append(bloco(legenda[f], [f"BaseType == {lista(nomes)}"], f))
@@ -222,6 +228,9 @@ def gerar(precos, base, build=None, forca=NORMAL):
         topo.append(bloco(f"menos de {LIXO} Exalted", [f"BaseType == {lista(lixo)}"], None, "Hide"))
     if forca >= FORTE:
         topo.append(bloco("ouro miudo", ['BaseType == "Gold"', "StackSize < 100"], None, "Hide"))
+    if forca == UBER:                            # o Uber do NeverSink esconde quase toda pedra-guia, até altas: o jogador ficaria sem mapa
+        topo.append(bloco("pedra-guia alta", ['Class == "Waystones"', "WaystoneTier >= 14"], "medio"))
+        topo.append(bloco("ouro medio", ['BaseType == "Gold"', "StackSize < 500", MAPAS], None, "Hide"))
     armas = [f"Class == {lista(build['armas'])}"] if build["armas"] else None
     # Sem saber a arma da build, nenhuma arma é escondida.
     fora = "Class == " + lista(EQUIP if armas else [c for c in EQUIP if c in ("Amulets", "Belts", "Rings", "Body Armours", "Boots",
@@ -230,9 +239,10 @@ def gerar(precos, base, build=None, forca=NORMAL):
     so_da_build = [roupa] + [c + " 0" for d, c in cond.items() if d not in build["defesas"]]   # híbrida pede atributo que a build não tem
 
     def raros(onde, forte):
-        alto = ["ItemLevel >= 75"] if forca == PARA_MAPAS and onde == MAPAS else []
+        alto = [f"ItemLevel >= {80 if forca == UBER else 75}"] if forca >= PARA_MAPAS and onde == MAPAS else []
+        anel = ["ItemLevel >= 75"] if forca == UBER and onde == MAPAS else []
         return [*([bloco("arma rara da build", armas + ["Rarity Rare", onde] + alto, forte)] if armas else []),
-                bloco("aneis, amuletos e cintos raros", [joias, "Rarity Rare", onde], "build2"),
+                bloco("aneis, amuletos e cintos raros", [joias, "Rarity Rare", onde] + anel, "build2"),
                 bloco("armadura rara da build", so_da_build + ["Rarity Rare", onde] + alto, "build2")]
     topo += raros(CAMPANHA, "build")
     outros = [bloco("raros de outras builds", [fora, "Rarity Rare", "AreaLevel >= 4"], "resto")] if forca == LEVE else []
@@ -277,7 +287,8 @@ def validar(meus, base):
             c = fora.split("#", 1)[0].strip()
             if c:
                 yield n, l, c
-    cmds = {c.split()[0] for _, _, c in linhas(base)}
+    # o Uber Strict não usa os de defesa, mas os outros níveis do NeverSink usam: o jogo aceita
+    cmds = {c.split()[0] for _, _, c in linhas(base)} | {"BaseArmour", "BaseEvasion", "BaseEnergyShield"}
     classes = {x for _, l, c in linhas(base) if c.startswith("Class") for x in re.findall(r'"([^"]+)"', l)}
     fixos = {c for _, _, c in linhas(base) if c.split()[0] in ("PlayEffect", "MinimapIcon", "Rarity")}
     cores = {w for c in fixos for w in c.split()}
@@ -338,7 +349,7 @@ def atualizar(liga="", destino=None, build=None, validade=0, forca=NORMAL):
     """Baixa preços e filtro base, gera e instala. Se algo falhar, o filtro anterior continua intacto.
     Preços mais novos que `validade` segundos são reaproveitados: trocar de build não pesa nos sites."""
     precos = carregar_precos()
-    url, guardada = (URL_MAPAS, BASE_MAPAS) if forca == PARA_MAPAS else (URL_BASE, BASE)
+    url, guardada = {PARA_MAPAS: (URL_MAPAS, BASE_MAPAS), UBER: (URL_UBER, BASE_UBER)}.get(forca, (URL_BASE, BASE))
     novo = not (precos and time.time() - precos["quando"] < validade and liga in ("", precos["liga"]))
     if novo:
         ligas = ligas_atuais()

@@ -84,16 +84,16 @@ T = {
   "q_titulo": "MELHOR, MAS DERRUBA RESISTÊNCIA", "q_linha": "Resistência a {e}: {a}% → {d}%", "q_nome": {"fogo": "fogo", "gelo": "gelo", "raio": "raio", "caos": "caos"},
   "v_nota": "Copiar preço: {p}", "v_nota_d": "Para vender: ponha na aba de venda e cole esse preço na nota do item. É um pouco abaixo da média, para sair mais rápido.",
   "v_cambio": "Para vender: use o câmbio de moedas do jogo.", "g_vend": "Copiar busca para o vendedor", "g_vend_d": "O botão abaixo copia uma busca pronta: cole no vendedor ou no baú e o que falta para você acende.", "copiado": "Copiado ✓",
-  "forca": ["Filtro: leve", "Filtro: normal", "Filtro: forte", "Filtro: mapas"],
-  "forca_d": ["Leve: mostra também, apagados, os raros de outras builds e os únicos baratos.", "Normal: só o que é da build ou vende.", "Forte: some também o equipamento mágico e o ouro miúdo.", "Mapas: para depois da campanha. Usa o Very Strict do NeverSink e, dos raros da sua build, só mostra arma e armadura de nível de item 75 ou mais. Durante a campanha, fique no Forte."],
+  "forca": ["Filtro: leve", "Filtro: normal", "Filtro: forte", "Filtro: mapas", "Filtro: uber"],
+  "forca_d": ["Leve: mostra também, apagados, os raros de outras builds e os únicos baratos.", "Normal: só o que é da build ou vende.", "Forte: some também o equipamento mágico e o ouro miúdo.", "Mapas: para depois da campanha. Usa o Very Strict do NeverSink e, dos raros da sua build, só mostra arma e armadura de nível de item 75 ou mais. Durante a campanha, fique no Forte.", "Uber: para mapas altos. Usa o Uber Strict do NeverSink. Dos raros da sua build, só arma e armadura de nível de item 80 ou mais e anel, amuleto e cinto de 75 ou mais. Nos mapas, somem também pilhas pequenas de moeda barata e pedras-guia abaixo do nível 14."],
   "a_titulo": "QUALIDADE DOS ATRIBUTOS  (1 é o melhor)", "a_p": "prefixo", "a_s": "sufixo", "a_vaga": "Cabe mais: {p} prefixo e {s} sufixo", "a_cheio": "Não cabe mais atributo",
   "a_dica": "Para ver a qualidade dos atributos, copie com Ctrl+Alt+C.", "d_dps": "Dano por segundo: {n:.0f}  (físico {f:.0f}, elemental {e:.0f})", "d_antes": "A sua arma: {a:.0f}  ({v:+.0f}%)",
   "camp": "Campanha", "c_bonus": "BÔNUS PERMANENTES", "c_ato": "ATO {a}  ·  {f} de {n}", "c_tenho": "Tenho ✓", "c_tirar": "desmarcar", "c_mais": "e mais {n}. Veja tudo em Campanha.",
   "c_auto": "Os de pontos de passiva eu marco sozinho pelo registro do jogo. Os outros o jogo não registra: marque com um clique.",
   "c_aqui": "Tem bônus permanente aqui: {g}", "x_forte": "Área nível {a}: forte demais para você", "x_fraca": "Área nível {a}: fraca demais para você",
   "x_d": "Você ganha menos experiência aqui. O bom no seu nível é de {i} a {f}.",
-  "m_perigoso": "MAPA PERIGOSO", "m_cuidado": "CUIDADO NESTE MAPA", "m_tranquilo": "MAPA TRANQUILO", "m_ident": "Identifique para eu avaliar.", "m_nada": "Nada nele costuma matar.",
-  "m_nota": "Olho o que mais mata e as suas resistências. É um aviso, não garantia.",
+  "m_monstros": "Monstros nível {m}, você nível {n}", "m_falta": "Os monstros estão {n} níveis acima de você", "m_res": "Sua resistência a {e} está em {v}% (o ideal é {i}%)", "m_perigoso": "MAPA PERIGOSO", "m_cuidado": "CUIDADO NESTE MAPA", "m_tranquilo": "MAPA TRANQUILO", "m_ident": "Identifique para eu avaliar.", "m_nada": "Nada nele costuma matar.",
+  "m_nota": "Olho o seu nível, as suas resistências e o que mais mata. É um aviso, não garantia.",
   "e_precos": "Preços", "e_busca": "Digite o nome:", "e_top": "O QUE MAIS VALE", "e_achei": "ACHEI {n}", "e_nada": "Nada com esse nome.", "e_sem": "Ainda não tenho os preços. Clique em Atualizar filtro e preços.",
   "e_cambio": "1 Divine = {d:.0f} Exalted   ·   1 Chaos = {c:.0f} Exalted", "l_ler": "Ler meu personagem ({k})", "l_lendo": "Lendo...", "l_ok": "{n}, nível {v}", "l_nums": "Fogo {fogo}%   Gelo {gelo}%   Raio {raio}%   Caos {caos}%\nForça {str}   Destreza {dex}   Inteligência {int}   Espírito {espirito}",
   "l_falta": "Não consegui ler: {c}. Confira em Personagem.", "l_nao": "Não achei a tela de personagem", "l_nao_d": "Abra ela no jogo (C) e aperte {k} de novo.",
@@ -177,15 +177,15 @@ T = {
   "q_titulo": "BETTER, BUT COSTS RESISTANCE", "q_linha": "{e} resistance: {a}% → {d}%", "q_nome": {"fogo": "Fire", "gelo": "Cold", "raio": "Lightning", "caos": "Chaos"},
   "v_nota": "Copy price: {p}", "v_nota_d": "To sell: put it in a for-sale tab and paste this price in the item's note. It is a bit under the average, to sell faster.",
   "v_cambio": "To sell: use the in-game currency exchange.", "g_vend": "Copy vendor search", "g_vend_d": "The button below copies a ready search: paste it at a vendor or in your stash to light up what you are missing.", "copiado": "Copied ✓",
-  "forca": ["Filter: light", "Filter: normal", "Filter: strict", "Filter: maps"],
-  "forca_d": ["Light: also shows, dimmed, rares for other builds and cheap uniques.", "Normal: only what fits the build or sells.", "Strict: magic gear and small gold are hidden too.", "Maps: for after the campaign. Uses NeverSink's Very Strict and, from rares for your build, only shows weapons and armour of item level 75 or more. During the campaign, stay on Strict."],
+  "forca": ["Filter: light", "Filter: normal", "Filter: strict", "Filter: maps", "Filter: uber"],
+  "forca_d": ["Light: also shows, dimmed, rares for other builds and cheap uniques.", "Normal: only what fits the build or sells.", "Strict: magic gear and small gold are hidden too.", "Maps: for after the campaign. Uses NeverSink's Very Strict and, from rares for your build, only shows weapons and armour of item level 75 or more. During the campaign, stay on Strict.", "Uber: for high maps. Uses NeverSink's Uber Strict. From rares for your build, only weapons and armour of item level 80 or more, and rings, amulets and belts of 75 or more. In maps, small stacks of cheap currency and waystones below tier 14 are hidden too."],
   "a_titulo": "MODIFIER TIERS  (1 is the best)", "a_p": "prefix", "a_s": "suffix", "a_vaga": "Room for: {p} prefix and {s} suffix", "a_cheio": "No room for more modifiers",
   "a_dica": "To see modifier tiers, copy with Ctrl+Alt+C.", "d_dps": "Damage per second: {n:.0f}  (physical {f:.0f}, elemental {e:.0f})", "d_antes": "Your weapon: {a:.0f}  ({v:+.0f}%)",
   "camp": "Campaign", "c_bonus": "PERMANENT BONUSES", "c_ato": "ACT {a}  ·  {f} of {n}", "c_tenho": "Got it ✓", "c_tirar": "untick", "c_mais": "and {n} more. See them all in Campaign.",
   "c_auto": "Passive points are ticked for you from the game's log. The game does not log the others: tick them with one click.",
   "c_aqui": "Permanent bonus here: {g}", "x_forte": "Level {a} area: too strong for you", "x_fraca": "Level {a} area: too weak for you",
   "x_d": "You gain less experience here. At your level, {i} to {f} is best.",
-  "m_perigoso": "DANGEROUS MAP", "m_cuidado": "BE CAREFUL WITH THIS MAP", "m_tranquilo": "SAFE MAP", "m_ident": "Identify it so I can rate it.", "m_nada": "Nothing in it usually kills.",
+  "m_monstros": "Monsters level {m}, you level {n}", "m_falta": "Monsters are {n} levels above you", "m_res": "Your {e} resistance is {v}% (aim for {i}%)", "m_perigoso": "DANGEROUS MAP", "m_cuidado": "BE CAREFUL WITH THIS MAP", "m_tranquilo": "SAFE MAP", "m_ident": "Identify it so I can rate it.", "m_nada": "Nothing in it usually kills.",
   "m_nota": "I look at what kills most and at your resistances. It is a warning, not a guarantee.",
   "e_precos": "Prices", "e_busca": "Type a name:", "e_top": "MOST VALUABLE", "e_achei": "FOUND {n}", "e_nada": "Nothing with that name.", "e_sem": "I don't have prices yet. Click Update filter and prices.",
   "e_cambio": "1 Divine = {d:.0f} Exalted   ·   1 Chaos = {c:.0f} Exalted", "l_ler": "Read my character ({k})", "l_lendo": "Reading...", "l_ok": "{n}, level {v}", "l_nums": "Fire {fogo}%   Cold {gelo}%   Lightning {raio}%   Chaos {caos}%\nStrength {str}   Dexterity {dex}   Intelligence {int}   Spirit {espirito}",
@@ -1398,10 +1398,20 @@ class App:
         for w in (self.txt, self.sob.txt):
             w.tag_configure("ver", foreground=cor if m["ident"] else DIM, font=("Segoe UI", 15, "bold"))
         p = [(t["m_" + v] if m["ident"] else t["nao_ident"], "ver"), (m["nome"], "nome")]
+        if self.est["perso"].get("nivel"):
+            p.append((t["m_monstros"].format(m=mapas.nivel_dos_monstros(m), n=self.est["perso"]["nivel"]), "sec"))
         if not m["ident"]:
             p.append((t["m_ident"], "aviso"))
-        else:
-            p += [(l, "menos" if peso == mapas.ALTO else "aviso") for peso, l in riscos] or [(t["m_nada"], "mais")]
+
+        def texto(l):
+            if isinstance(l, str):
+                return l
+            e = l[1].get("e")
+            return t[l[0]].format(**{**l[1], "e": t["q_nome"].get(e, e), "i": 0 if e == "caos" else 75})
+        p += [(texto(l), "menos" if peso == mapas.ALTO else "aviso") for peso, l in riscos]
+        if m["ident"]:
+            if not riscos:
+                p.append((t["m_nada"], "mais"))
             p.append(("\n" + t["m_nota"], "dim"))
         self.escrever(p)
         for w in self.acoes.winfo_children() + self.sob.acoes.winfo_children():

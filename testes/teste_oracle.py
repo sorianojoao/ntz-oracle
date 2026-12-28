@@ -420,17 +420,29 @@ Nível do Item: 17''')
         self.assertFalse(ve(mapas, "Wands", "Rare", 70, ItemLevel=70))
         self.assertTrue(ve(mapas, "Rings", "Rare", 70, ItemLevel=70))
         self.assertTrue(ve(mapas, "Wands", "Rare", 20, ItemLevel=20))         # na campanha não exige nível de item
+        uber = S.ler(F.gerar(pr, fb, forca=F.UBER)[0])
+        for nivel, arma, anel in ((82, True, True), (78, False, True), (70, False, False)):
+            self.assertEqual((ve(uber, "Wands", "Rare", 79, ItemLevel=nivel), ve(uber, "Rings", "Rare", 79, ItemLevel=nivel)), (arma, anel), nivel)
+        self.assertTrue(ve(uber, "Wands", "Rare", 20, ItemLevel=20))
+        for m in ("Divine Orb", "Exalted Orb", "Chaos Orb"):
+            self.assertTrue(ve(uber, "Stackable Currency", "Normal", 79, BaseType=m, StackSize=1), m)
+        for bs in (b, forte, mapas, uber):
+            for n in (14, 15, 16):
+                self.assertTrue(ve(bs, "Waystones", "Rare", 79, BaseType=f"Waystone (Tier {n})", WaystoneTier=n), n)
+        barata = next(k for k, p in pr["itens"].items() if F.faixa(p["ex"], pr["divino"]) == "baixo" and p["ok"] and k in F.nomes_validos(fb) and k not in F.UTEIS)
+        for area, pilha, certo in ((79, 1, False), (79, 9, True), (26, 1, True)):
+            self.assertEqual(ve(uber, "Stackable Currency", "Normal", area, BaseType=barata, StackSize=pilha), certo, (barata, area, pilha))
         n = S.ler(F.gerar(pr, fb, {"nome": "?", "armas": [], "defesas": ["es", "armour", "evasion"]})[0])
         self.assertTrue(ve(n, "Bows", "Rare"))                      # build sem arma conhecida: não esconde arma
 
     def test_atualizar_reaproveita_e_avisa_so_se_mudou(self):
         import tempfile, time
         from oracle import filtro as F
-        guarda = F.PRECOS, F.BASE, F.BASE_MAPAS, F.buscar_precos, F.baixar, F.gerar
+        guarda = F.PRECOS, F.BASE, F.BASE_MAPAS, F.BASE_UBER, F.buscar_precos, F.baixar, F.gerar
         with tempfile.TemporaryDirectory() as d:
             d, pedidos = Path(d), []
             try:
-                F.PRECOS, F.BASE, F.BASE_MAPAS = d / "p.json", d / "b.filter", d / "m.filter"
+                F.PRECOS, F.BASE, F.BASE_MAPAS, F.BASE_UBER = d / "p.json", d / "b.filter", d / "m.filter", d / "u.filter"
                 F.baixar = lambda u: (pedidos.append(u), json.dumps({"economyLeagues": [
                     {"name": "HC X", "hardcore": True, "indexed": True}, {"name": "X", "hardcore": False, "indexed": True}]})
                     if u == F.LIGAS else "\nShow" * 120)[1]
@@ -446,10 +458,12 @@ Nível do Item: 17''')
                 self.assertEqual(len(pedidos), n)                    # trocar de build não baixa nada
                 F.atualizar(destino=d, validade=600, forca=F.PARA_MAPAS)
                 self.assertEqual(pedidos[n:], [F.URL_MAPAS])         # o nível Mapas só busca o arquivo que falta
+                F.atualizar(destino=d, validade=600, forca=F.UBER)
+                self.assertEqual(pedidos[n + 1:], [F.URL_UBER])
                 F.atualizar("Standard", destino=d, validade=600)
                 self.assertIn("Standard", pedidos)                   # liga escolhida vale na hora
             finally:
-                F.PRECOS, F.BASE, F.BASE_MAPAS, F.buscar_precos, F.baixar, F.gerar = guarda
+                F.PRECOS, F.BASE, F.BASE_MAPAS, F.BASE_UBER, F.buscar_precos, F.baixar, F.gerar = guarda
 
     def test_sem_nome_nao_le_nivel_dos_outros(self):
         from oracle import registro as R
@@ -574,6 +588,11 @@ Nível do Item: 17''')
             self.assertEqual([r for r, _ in m["mods"]], [maximo, fogo], lg)
             self.assertEqual(M.julgar(m, perso)[0], "cuidado", lg)
             self.assertEqual(M.julgar(m, {**perso, "fogo": 20})[0], "perigoso", lg)     # mesma pedra, resistência baixa
+        m, bom = M.ler(pedra("pt", (calmo, 0))), {**perso, "nivel": 70}                 # mapa 5: monstros de nível 69
+        self.assertEqual((M.nivel_dos_monstros(m), M.julgar(m, bom)), (69, ("tranquilo", [])))
+        for muda, certo in (({"nivel": 66}, "tranquilo"), ({"nivel": 62}, "cuidado"), ({"nivel": 59}, "perigoso"), ({"fogo": 60}, "tranquilo"),
+                            ({"fogo": 20}, "cuidado"), ({"nivel": 62, "fogo": 20}, "perigoso"), ({"fogo": 60, "gelo": 60, "caos": -10}, "cuidado")):
+            self.assertEqual(M.julgar(m, {**bom, **muda})[0], certo, muda)
         self.assertIsNone(M.ler(ARMAGEDDON)); self.assertIsNone(M.ler("qualquer coisa"))
         refs = {r for _, r, _ in L.carregar("en")["stats"]}
         self.assertEqual({*M.PERIGO, *M._EXTRA} - refs, set())

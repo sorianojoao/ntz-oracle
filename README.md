@@ -15,13 +15,13 @@
 - **Knows your character without typing.** Name, level, act and passives come from the game log. Attributes, spirit and resistances are read from the character screen when you press **F8**.
 - **Rates items with one key.** Hover an item, press **Ctrl+D**, and a window next to your inventory says swap, keep or can't equip yet, and why.
 - **Shows prices.** Currency, runes, essences and uniques: average of poe.ninja and poe2scout. Rares and jewels: an instant estimate, worked out on your computer, with the range similar items are listed at and what drives the price.
-- **Writes your loot filter.** Colour means value, purple means your build. Gear for other builds and cheap uniques stay hidden. You choose light, normal or strict.
+- **Writes your loot filter.** Colour means value, purple means your build. Gear for other builds and cheap uniques stay hidden. You choose light, normal, strict, maps (Very Strict) or uber (Uber Strict).
 - **Warns when a swap costs you resistance.** It shows from how much to how much, even if the rest of the item is better.
 - **Searches similar items without leaving the game.** One click opens the official trade page in a window over the game, with the search already filled in. Oracle reads nothing from it.
 - **Works out how a swap changes your damage and effective life**, using the Path of Building calculation engine.
 - **Shows the tier of each modifier** and how many prefixes and suffixes still fit. For attack weapons, it compares damage per second.
 - **Reminds you of the permanent campaign bonuses** in all six acts. Passive points are ticked from the game log; the others take one click.
-- **Warns when an area does not fit your level** and when a waystone is dangerous for your resistances.
+- **Warns when an area does not fit your level** and when a waystone is dangerous for your level and resistances.
 - **Looks up prices by name**, without having the item.
 - **Helps you sell and search.** It copies a price for the note of unique items and a ready search for vendors or your stash. You do the listing.
 - **Follows a build.** One click for PoE Vault guides, or export a `.build` file from any site: it is picked up from Downloads.
